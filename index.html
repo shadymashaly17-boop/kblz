@@ -85,6 +85,9 @@
   @keyframes fall{to{transform:translateY(106vh) rotate(540deg);opacity:.15}}
   .guide{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:11px 14px;
     font-size:14px;color:#d8cff5;margin:2px 0 14px;line-height:1.75}
+  .netbar{display:flex;align-items:center;gap:8px;justify-content:space-between;background:rgba(255,120,120,.14);
+    border:1px solid rgba(255,120,120,.45);color:#ffd9d9;border-radius:14px;padding:9px 12px;font-size:13.5px;margin-bottom:10px}
+  .netbar button{background:#ff5c8a;border:0;color:#fff;font:inherit;font-weight:800;font-size:13px;padding:7px 12px;border-radius:11px}
   .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
   .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(61,220,151,.15);color:var(--mint);
     padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
@@ -104,6 +107,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="netbar" id="netbar" hidden></div>
   <div class="brand"><span class="heart">♥</span> كابلز</div>
   <div class="tag">أسئلة وألعاب للاتنين — أونلاين بكود، أو على موبايل واحد</div>
 
@@ -546,57 +550,161 @@ function showResult(){
 }
 
 /* ================================ أونلاين ================================ */
-function connect(){
-  return new Promise((res,rej)=>{
-    if(S.client && S.client.connected) return res(S.client);
-    const id="kblz_"+Math.random().toString(16).slice(2,10);
-    S.client=mqtt.connect("wss://broker.emqx.io:8084/mqtt",{clientId:id,keepalive:30,clean:true,connectTimeout:8000,reconnectPeriod:0});
-    let done=false;
-    S.client.on("connect",()=>{ if(!done){done=true;res(S.client);} });
-    S.client.on("error",()=>{ if(!done){done=true;rej(new Error("net"));} });
-    setTimeout(()=>{ if(!done){done=true;rej(new Error("timeout"));} },9000);
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const NET={clients:[], seen:new Set(), lastHeard:0, hb:null, started:false};
+
+function isOnline(){ return NET.clients.some(c=>c.connected); }
+
+function netbar(text, retry){
+  const el=$("#netbar");
+  if(!text){ el.hidden=true; el.innerHTML=""; return; }
+  el.hidden=false;
+  el.innerHTML='<span>'+esc(text)+'</span>'+(retry?'<button id="net-retry" type="button">جرّب تاني</button>':'');
+  const b=$("#net-retry");
+  if(b) b.onclick=()=>{ netbar("بنحاول نوصل تاني…",false); ensureNet(true); };
+}
+
+function updateNetState(){
+  const on=isOnline();
+  if(S.role && !on && (S.topic||S.mode==="online")){
+    netbar("مش متوصل بالسيرفر — الكود مش شغال لحد ما الاتصال يرجع", true);
+    if($("#lobby-state") && $("#s-lobby").classList.contains("on")){
+      $("#lobby-state").textContent="مش متوصل"; $("#lobby-state").classList.add("wait");
+    }
+  } else if(on){
+    netbar(null);
+    if($("#lobby-state") && $("#s-lobby").classList.contains("on") && !S.joined){
+      $("#lobby-state").textContent="مستنيين شريكك…"; $("#lobby-state").classList.add("wait");
+    }
+  }
+}
+
+function onMsg(payload){
+  let m; try{ m=JSON.parse(payload.toString()); }catch(e){ return; }
+  if(!m||!m.t) return;
+  if(m.id){ if(NET.seen.has(m.id)) return; NET.seen.add(m.id); if(NET.seen.size>200) NET.seen=new Set([...NET.seen].slice(-100)); }
+  if(m.t!=="hb") NET.lastHeard=Date.now();
+  if(m.t==="join"&&S.role==="host"&&S.topic){
+    S.partner=m.n||"شريكك"; publish({t:"here",n:S.me});
+    $("#lobby-state").textContent="شريكك دخل: "+S.partner; $("#lobby-state").classList.remove("wait");
+    setTimeout(()=>{ S.idx=0; show("quiz"); renderQuiz(); },700);
+  }
+  if(m.t==="here"&&S.role==="guest"&&S.topic){
+    S.joined=true; S.partner=m.n||"شريكك";
+    netbar(null);
+    S.idx=0; show("quiz"); renderQuiz();
+  }
+  if(m.t==="quiz"){ S.partnerQuiz=m.a||[]; if(S.quiz.length===QUESTIONS.length) startGames(); }
+  if(m.t==="likely"){ S.partnerLikely=m.a||[]; if(S.likely.length===LIKELY.length) finishLikely(S.likely,S.partnerLikely); }
+  if(m.t==="lie"){ S.lie.theirs=m.v; if(S.lie.mine) renderLieGuess(); }
+  if(m.t==="lieguess"){ if(S.lie.mine){ S.lie.mine.guess=m.v; S.lie.theirs={t:S.lie.mine.t,lie:S.lie.mine.lie,guess:m.v}; showLieResult(); } }
+  if(m.t==="num"){ S.num.theirs=m.v; renderNum(); }
+  if(m.t==="numguess"){ S.num.theirGuess=m.v; checkNumResult(); }
+}
+
+function publish(o){
+  o.id=Math.random().toString(16).slice(2,10);
+  const body=JSON.stringify(o);
+  NET.clients.forEach(c=>{ if(c.connected){ try{ c.publish(S.topic, body); }catch(e){} } });
+}
+
+function announce(){
+  if(!S.topic) return;
+  if(S.role==="host") publish({t:"here", n:S.me});
+  else if(S.role==="guest" && !S.joined) publish({t:"join", n:S.me});
+}
+
+function attach(c){
+  c.on("connect",()=>{
+    if(!NET.clients.includes(c)) NET.clients.push(c);
+    if(S.topic){ try{ c.subscribe(S.topic); }catch(e){} }
+    updateNetState();
+    setTimeout(announce,150);
+  });
+  c.on("message",(t,pl)=>onMsg(pl));
+  c.on("close",()=>{ NET.clients=NET.clients.filter(x=>x!==c); updateNetState(); });
+  c.on("offline",()=>updateNetState());
+  c.on("reconnect",()=>{ if(S.topic){ try{ c.subscribe(S.topic); }catch(e){} } });
+  c.on("error",()=>{});
+}
+
+function ensureNet(force){
+  if(!NET.started || force){
+    NET.started=true;
+    BROKERS.forEach(url=>{
+      const c=mqtt.connect(url,{clientId:"kblz_"+Math.random().toString(16).slice(2,10),
+        keepalive:25, clean:true, connectTimeout:7000, reconnectPeriod:3000});
+      attach(c);
+      NET.clients.push(c);
+    });
+  } else {
+    NET.clients.forEach(c=>{ if(!c.connected){ try{ c.reconnect(); }catch(e){} } });
+  }
+  return new Promise(res=>{
+    const t0=Date.now();
+    (function tick(){
+      if(isOnline()) return res(true);
+      if(Date.now()-t0>9000) return res(false);
+      setTimeout(tick,250);
+    })();
   });
 }
-function publish(o){ if(S.client && S.topic) S.client.publish(S.topic, JSON.stringify(o)); }
-function listen(){
-  S.client.on("message",(t,pl)=>{
-    let m; try{ m=JSON.parse(pl.toString()); }catch(e){ return; }
-    if(!m||!m.t) return;
-    if(m.t==="join"&&S.role==="host"){
-      S.partner=m.n||"شريكك"; publish({t:"here",n:S.me});
-      $("#lobby-state").textContent="شريكك دخل: "+S.partner; $("#lobby-state").classList.remove("wait");
-      setTimeout(()=>{ S.idx=0; show("quiz"); renderQuiz(); },700);
+
+function startHeartbeat(){
+  if(NET.hb) clearInterval(NET.hb);
+  NET.hb=setInterval(()=>{
+    if(!S.topic) return;
+    if(S.role==="host") publish({t:"hb"});
+    else if(S.role==="guest" && S.joined && Date.now()-NET.lastHeard>22000){
+      netbar("شريكك مش متوصل دلوقتي — استنى شوية أو دوس جرّب تاني", true);
     }
-    if(m.t==="here"&&S.role==="guest"){
-      S.partner=m.n||"شريكك"; S.idx=0; show("quiz"); renderQuiz();
-    }
-    if(m.t==="quiz"){ S.partnerQuiz=m.a||[]; if(S.quiz.length===QUESTIONS.length) startGames(); }
-    if(m.t==="likely"){ S.partnerLikely=m.a||[]; if(S.likely.length===LIKELY.length) finishLikely(S.likely,S.partnerLikely); }
-    if(m.t==="lie"){ S.lie.theirs=m.v; if(S.lie.mine) renderLieGuess(); }
-    if(m.t==="lieguess"){ if(S.lie.mine){ S.lie.mine.guess=m.v; S.lie.theirs={t:S.lie.mine.t,lie:S.lie.mine.lie,guess:m.v}; showLieResult(); } }
-    if(m.t==="num"){ S.num.theirs=m.v; renderNum(); }
-    if(m.t==="numguess"){ S.num.theirGuess=m.v; checkNumResult(); }
-  });
+  },8000);
 }
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) return;
+  if(S.mode==="online" && S.topic){
+    NET.clients.forEach(c=>{ if(!c.connected){ try{ c.reconnect(); }catch(e){} } });
+    setTimeout(()=>{ if(isOnline()) announce(); updateNetState(); },800);
+  }
+});
+window.addEventListener("online",()=>{ if(S.mode==="online") ensureNet(true); });
+
 async function host(){
-  S.mode="online"; S.role="host"; S.me=($("#my-name").value||"").trim()||"الشريك";
-  S.room=roomCode(); S.topic="kblz/v1/"+S.room;
+  S.mode="online"; S.role="host"; S.joined=false;
+  S.me=($("#my-name").value||"").trim()||"الشريك";
+  S.room=roomCode(); S.topic="kblz/v2/"+S.room;
   $("#room-code").textContent=S.room; show("lobby");
-  try{ await connect(); S.client.subscribe(S.topic); listen(); }
-  catch(e){ toast("مش قادرين نوصل للشبكة — جرّب تاني"); }
+  $("#lobby-state").textContent="بنوصل بالسيرفر…"; $("#lobby-state").classList.remove("wait");
+  const ok=await ensureNet();
+  startHeartbeat();
+  if(ok){ netbar(null); $("#lobby-state").textContent="مستنيين شريكك…"; $("#lobby-state").classList.add("wait"); announce(); }
+  else { $("#lobby-state").textContent="مش متوصل"; $("#lobby-state").classList.add("wait");
+    netbar("مش متوصل بالسيرفر — الكود مش شغال لحد ما الاتصال يقوم", true); }
 }
+
 async function joinRoom(){
-  S.mode="online"; S.role="guest"; S.me=($("#my-name").value||"").trim()||"الشريك";
+  S.mode="online"; S.role="guest"; S.joined=false;
+  S.me=($("#my-name").value||"").trim()||"الشريك";
   const c=($("#join-code").value||"").trim().toUpperCase();
   if(c.length<4){ toast("الكود ناقص"); return; }
-  S.room=c; S.topic="kblz/v1/"+c;
+  S.room=c; S.topic="kblz/v2/"+c;
   $("#wait-title").textContent="بندخل الغرفة…"; $("#wait-sub").textContent="لحظة واحدة"; show("wait");
-  try{
-    await connect(); S.client.subscribe(S.topic); listen(); publish({t:"join",n:S.me});
-    setTimeout(()=>{ if(!S.partnerQuiz && $("#s-wait").classList.contains("on")){
-      $("#wait-title").textContent="مفيش رد من الغرفة";
-      $("#wait-sub").textContent="اتأكد إن الكود صح وإن شريكك فاتح اللعبة"; } },7000);
-  }catch(e){ toast("مش قادرين نوصل للشبكة — جرّب تاني"); }
+  const ok=await ensureNet();
+  startHeartbeat();
+  if(!ok){
+    $("#wait-title").textContent="مش متوصل بالسيرفر";
+    $("#wait-sub").textContent="اتأكد من النت وجرّب تاني";
+    netbar("مش متوصل بالسيرفر", true);
+    return;
+  }
+  announce();
+  setTimeout(()=>{
+    if(S.joined) return;
+    $("#wait-title").textContent="الكود مش موجود أو الغرفة قفلت";
+    $("#wait-sub").textContent="اتأكد من الكود، أو خلي شريكك يعمل غرفة جديدة ويبعتلك الكود الجديد";
+    netbar("مفيش غرفة بالكود ده", true);
+  },7000);
 }
 
 /* ================================ الانتقالات ================================ */
@@ -617,7 +725,12 @@ $("#do-join").onclick=()=>show("join");
 $("#do-join-now").onclick=joinRoom;
 $("#copy-code").onclick=async()=>{ try{ await navigator.clipboard.writeText(S.room); toast("اتنسخ ✅"); }
   catch(e){ toast("الكود: "+S.room); } };
-$$("[data-back]").forEach(b=>b.onclick=()=>{ if(S.client){ S.client.end(true); S.client=null; } show("home"); });
+function dropNet(){
+  if(NET.hb){ clearInterval(NET.hb); NET.hb=null; }
+  NET.clients.forEach(c=>{ try{ c.end(true); }catch(e){} });
+  NET.clients=[]; NET.started=false; NET.seen=new Set(); netbar(null);
+}
+$$("[data-back]").forEach(b=>b.onclick=()=>{ dropNet(); S.topic=null; show("home"); });
 $("#g-likely").onclick=()=>{
   if(isLocal()){ S.lkTurn=1; S.lkIdx=0; S.lk1=[]; S.lk2=[]; }
   else if(!S.partnerQuiz){ toast("لسه مستنيين شريكك يخلص الأسئلة"); return; }
@@ -641,13 +754,14 @@ $("#to-result").onclick=()=>{
   toast("لسه محتاجين الجولة تكتمل");
 };
 $("#again").onclick=()=>{
-  S.quiz=[]; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null; S.turn=1;
+  S.quiz=[]; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null; S.turn=1; S.joined=false;
   S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lkTurn=1; S.lk1=[]; S.lk2=[];
   S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null};
   S.gameScore={likely:0,lie:0,num:0}; liePick=-1;
-  if(isLocal()){ show("quiz"); renderQuiz(); } else { show("home"); }
+  if(isLocal()){ show("quiz"); renderQuiz(); }
+  else { announce(); S.idx=0; show("quiz"); renderQuiz(); }
 };
-$("#to-home").onclick=()=>{ if(S.client){ S.client.end(true); S.client=null; } show("home"); };
+$("#to-home").onclick=()=>{ dropNet(); S.topic=null; show("home"); };
 })();
 </script>
 </body>
