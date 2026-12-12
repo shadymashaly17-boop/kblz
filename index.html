@@ -252,6 +252,7 @@
   .sheet-in{width:100%;max-width:420px;background:linear-gradient(180deg,var(--card),var(--card2));
     border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
   .sheet-in .title{font-size:15px;color:var(--muted);text-align:center;margin-bottom:2px}
+  .net-actions{display:flex;flex-wrap:wrap;gap:6px}.netbar:has(#net-continue){flex-wrap:wrap}
   .netbar button{background:#ff5c8a;border:0;color:#fff;font:inherit;font-weight:800;font-size:13px;padding:7px 12px;border-radius:11px;white-space:nowrap;flex:0 0 auto}
   .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
   .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(61,220,151,.15);color:var(--mint);
@@ -397,7 +398,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٢٢ · آخر تحديث: <time datetime="2026-12-12">١٢ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٢٣ · آخر تحديث: <time datetime="2026-12-12">١٢ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -775,7 +776,7 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;",
 
 /* ================================ الحالة ================================ */
 const S={ mode:null, role:null, room:null, me:"", partner:"شريكك",
-  quiz:[], partnerQuiz:null, idx:0, turn:1, p1:[], p2:[], qs:[], seed:null, localNames:["", ""], partnerKnown:false,
+  quiz:[], partnerQuiz:null, idx:0, turn:1, p1:[], p2:[], qs:[], seed:null, localNames:["", ""], partnerKnown:false, offlineRole:null,
   likely:[], partnerLikely:null, lkIdx:0, lkTurn:1, lk1:[], lk2:[],
   lie:{mine:null, theirs:null}, num:{mine:null, theirs:null, guess:null, theirGuess:null, sent:false},
   gameScore:{likely:0,lie:0,num:0}, client:null, topic:null };
@@ -798,7 +799,7 @@ function onlineName(){
 }
 function pauseDecor(){document.documentElement.classList.toggle("page-idle",document.hidden);}
 document.addEventListener("visibilitychange",pauseDecor);pauseDecor();
-const myRoleForQuiz = ()=> isLocal() ? (S.turn===1?"host":"guest") : S.role;
+const myRoleForQuiz = ()=> isLocal() ? (S.offlineRole?(S.turn===1?S.offlineRole:(S.offlineRole==="host"?"guest":"host")):(S.turn===1?"host":"guest")) : S.role;
 
 /* ================================ الأسئلة ================================ */
 function qFor(i, role){
@@ -863,6 +864,7 @@ function pickQuiz(i){
   if(S.idx<S.qs.length) return renderQuiz();
   if(isLocal()){
     if(S.turn===1){
+      if(S.offlineRole&&S.p2.length===S.qs.length){ S.partnerQuiz=S.p2; return startGames(); }
       S.turn=2; S.idx=0;
       $("#wait-title").textContent="ادي الموبايل لـ "+player(2);
       $("#wait-sub").textContent="خلي اللي جاوب يستنى بعيد، والتاني يجاوب لوحده";
@@ -874,12 +876,10 @@ function pickQuiz(i){
     }
     return;
   }
-  publish({t:"quiz", a:S.quiz, n:S.me});
   if(S.partnerQuiz){ startGames(); }
   else { $("#wait-title").textContent=player(1)+" خلّص الأسئلة";
-    $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…"; show("wait");
-    startResend(()=>{ if(!isOnline()||S.partnerQuiz) return stopResend();
-      publish({t:"sync", want:"quiz"}); publish({t:"quiz", a:S.quiz.slice(0,S.qs.length), n:S.me}); }); }
+    $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…"; $("#wait-slot").replaceChildren(); show("wait"); }
+  syncQuiz(); updateNetState();
 }
 
 /* ================================ مين الأكثر احتمالاً ================================ */
@@ -1218,24 +1218,34 @@ function playScore(pct){
 
 /* ================================ أونلاين ================================ */
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
-const NET={clients:[], seen:new Set(), lastHeard:0, hb:null, started:false};
+const NET={clients:[], seen:new Set(), lastHeard:0, hb:null, started:false, peer:null, quizAck:false, closed:false, round:0, prior:null};
 // كل تابة ليها رقم خاص بيها — أي رسالة جاية برقمي أنا بتتجاهل (البوكر بيرجّع الرسايل لنفس اللاعب)
 const MY_ID="p"+Math.random().toString(16).slice(2,10);
 
-function isOnline(){ return NET.clients.some(c=>c.connected); }
+function isOnline(){ return NET.clients.some(c=>c.connected&&c.kblzSubscribed); }
 
-function netbar(text, retry){
+function netbar(text, retry, offer=false){
   const el=$("#netbar"), nb=$("#navbtn");
   if(!text){ el.hidden=true; el.innerHTML=""; if(nb) nb.style.top="8px"; return; }
-  el.hidden=false;
-  el.innerHTML='<span>'+esc(text)+'</span>'+(retry?'<button id="net-retry" type="button">جرّب تاني</button>':'');
+  if(!el.hidden&&el.dataset.msg===text&&el.dataset.actions===String(retry)+String(offer))return;
+  el.hidden=false; el.dataset.msg=text; el.dataset.actions=String(retry)+String(offer);
+  el.innerHTML='<span>'+esc(text)+'</span><div class="net-actions">'+(retry?'<button id="net-retry" type="button">جرّب تاني</button>':'')+(offer?'<button id="net-continue" type="button">كمّل على موبايل واحد</button>':'')+'</div>';
   if(nb) nb.style.top=Math.round(el.getBoundingClientRect().bottom+8)+"px";
   const b=$("#net-retry");
-  if(b) b.onclick=()=>{ netbar("بنحاول نوصل تاني…",false); ensureNet(true); };
+  if(b) b.onclick=()=>{ netbar("بنحاول نوصل تاني…",false,offer); ensureNet(true).then(()=>{announce();updateNetState();}); };
+  const cont=$("#net-continue");if(cont)cont.onclick=continueOnPhone;
 }
 
 function updateNetState(){
+  if(S.mode!=="online"||!S.topic)return;
   const on=isOnline();
+  if(S.joined){
+    if(NET.closed) netbar("الطرف التاني خرج. إجاباتك لسه موجودة.",false,true);
+    else if(!on) netbar("الاتصال قطع. إجاباتك لسه موجودة وبنحاول نرجّع الاتصال.",true,true);
+    else if(Date.now()-NET.lastHeard>14000) netbar("الطرف التاني مش بيرد. إجاباتك لسه موجودة.",true,true);
+    else netbar(null);
+    return;
+  }
   const codeEl=$("#room-code");
   if(codeEl) codeEl.style.opacity = on ? "1" : ".4";
   const sendHint=$("#lobby-hint");
@@ -1257,32 +1267,53 @@ function updateNetState(){
 
 function onMsg(payload){
   let m; try{ m=JSON.parse(payload.toString()); }catch(e){ return; }
-  if(!m||!m.t) return;
-  if(m.from===MY_ID) return;            // رسالتي أنا — مش من الشريك
-  if(m.from===undefined && m.t!=="hb") return; // رسالة قديمة من غير هوية: منعاً للخلط
-  if(m.id){ if(NET.seen.has(m.id)) return; NET.seen.add(m.id); if(NET.seen.size>200) NET.seen=new Set([...NET.seen].slice(-100)); }
-  if(m.t!=="hb") NET.lastHeard=Date.now();
+  if(!m||!m.t||typeof m.from!=="string"||m.from===MY_ID||NET.closed)return;
+  if(m.to&&m.to!==MY_ID)return;
+  if(m.id){if(NET.seen.has(m.id))return;NET.seen.add(m.id);if(NET.seen.size>200)NET.seen=new Set([...NET.seen].slice(-100));}
   if(m.t==="join"&&S.role==="host"&&S.topic){
-    S.partner=nameText(m.n)||"شريكك"; S.partnerKnown=!!nameText(m.n); syncPlayerStrip(); publish({t:"here",n:S.me,s:S.seed});
-    $("#lobby-state").textContent=S.partner+" دخل الغرفة"; $("#lobby-state").classList.remove("wait");
-    setTimeout(()=>{ S.idx=0; show("quiz"); renderQuiz(); },700);
+    if(NET.peer&&m.from!==NET.peer)return;
+    const first=!S.joined; NET.peer=m.from; NET.lastHeard=Date.now();
+    S.partner=nameText(m.n)||"شريكك"; S.partnerKnown=!!nameText(m.n);
+    publish({t:"here",to:NET.peer,n:S.me,s:S.seed,r:NET.round});
+    if(first){S.joined=true;S.idx=0;show("quiz");renderQuiz();}
+    updateNetState();return;
   }
   if(m.t==="here"&&S.role==="guest"&&S.topic){
-    S.joined=true; S.partner=nameText(m.n)||"شريكك"; S.partnerKnown=!!nameText(m.n);
-    if(m.s && m.s!==S.seed){ S.seed=m.s; S.qs=pickRound(S.room+"-"+S.seed,2); }
-    netbar(null);
-    S.idx=0; show("quiz"); renderQuiz();
+    if(S.joined||m.to!==MY_ID||typeof m.s!=="string"||!Number.isSafeInteger(m.r))return;
+    NET.peer=m.from; NET.lastHeard=Date.now(); NET.round=m.r; S.joined=true;
+    S.partner=nameText(m.n)||"شريكك"; S.partnerKnown=!!nameText(m.n);
+    S.seed=m.s;S.qs=pickRound(S.room+"-"+S.seed,2); S.idx=0;
+    show("quiz");renderQuiz();announce();updateNetState();return;
   }
+  if(!S.joined||m.from!==NET.peer)return;
+  NET.lastHeard=Date.now();
+  if(m.t==="bye"){NET.closed=true;updateNetState();return;}
+  if(m.t==="presence"){
+    if(S.role==="host"&&NET.prior&&m.s===NET.prior)sendNextRound();
+    updateNetState();return;
+  }
+  if(m.t==="again"&&S.role==="guest"){
+    if(currentScreen()==="result"&&m.prev===S.seed&&m.r===NET.round+1&&typeof m.s==="string"){
+      NET.round=m.r;setupOnlineRound(m.s);announce();
+    }
+    return;
+  }
+  if(m.s!==S.seed||m.r!==NET.round)return;
+  updateNetState();
+  if(m.t==="againreq"&&S.role==="host"&&currentScreen()==="result"){newOnlineRound();return;}
+  if(m.t==="ackquiz"){NET.quizAck=true;return;}
   if(m.t==="sync"&&S.topic){
-    if(m.want==="quiz" && S.quiz && abcCount(S.quiz)>=S.qs.length) publish({t:"quiz", a:S.quiz.slice(0,S.qs.length), n:S.me});
+    if(m.want==="quiz" && S.quiz.length===S.qs.length) publish({t:"quiz",a:S.quiz,n:S.me});
     if(m.want==="duel" && S.duel && S.duel.mine && S.duel.mine.length) publish({t:"duel", g:S.duel.kind, a:S.duel.mine, n:S.me});
     if(m.want==="abc" && S.abc && abcCount(S.abc.mine)) for(let i=0;i<S.abc.mine.length;i++) if(S.abc.mine[i]!=null) publish({t:"abc", i:i, v:S.abc.mine[i], n:S.me});
   }
   if(m.t==="quiz"){
     const arr=Array.isArray(m.a)?m.a:[];
-    if(abcCount(arr)<S.qs.length) return;
-    S.partnerQuiz=arr.slice(0,S.qs.length); S.partnerName=m.n||S.partner;
-    if(S.quiz.length===S.qs.length) startGames();
+    if(arr.length!==S.qs.length||abcCount(arr)!==S.qs.length)return;
+    const first=!S.partnerQuiz;
+    if(first){S.partnerQuiz=arr.slice();S.partnerName=S.partner;}
+    publish({t:"ackquiz"});
+    if(first&&S.quiz.length===S.qs.length&&currentScreen()==="wait")startGames();
   }
   if(m.t==="likely"){
     const arr=Array.isArray(m.a)?m.a:[];
@@ -1307,54 +1338,53 @@ function onMsg(payload){
     S.abc.theirs[m.i]=m.v;
     if(abcCount(S.abc.mine)>=ABC.length && abcCount(S.abc.theirs)>=ABC.length){ stopResend(); showAbcReveal(S.abc.mine,S.abc.theirs); }
   }
-  if(m.t==="againreq"&&S.role==="host"&&S.topic){
-    S.seed=randId(); S.qs=pickRound(S.room+"-"+S.seed,2);
-    S.quiz=[]; S.partnerQuiz=null; S.idx=0; S.p1=[]; S.p2=[]; S.turn=1;
-    S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lk1=[]; S.lk2=[];
-  S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
-    S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0};
-    publish({t:"again", s:S.seed}); show("quiz"); renderQuiz();
-  }
-  if(m.t==="again"&&S.role==="guest"){
-    if(m.s){ S.seed=m.s; S.qs=pickRound(S.room+"-"+S.seed,2); }
-    S.quiz=[]; S.partnerQuiz=null; S.idx=0; S.p1=[]; S.p2=[]; S.turn=1;
-    S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lk1=[]; S.lk2=[];
-    S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
-    S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0};
-    show("quiz"); renderQuiz();
-  }
-  if(m.t==="bye"){
-    toast((m.n||S.partner)+" خرج من الجولة");
-    netbar("شريكك خرج من الجولة — اعملوا غرفة جديدة لو عايزين تكملوا", false);
-    setTimeout(()=>{ dropNet(); S.topic=null; S.role=null; S.mode=null; show("home"); },2200);
-  }
+}
+
+function setupOnlineRound(seed){
+  resetRound();S.joined=true;S.seed=seed;S.qs=pickRound(S.room+"-"+seed,2);
+  NET.quizAck=false;show("quiz");renderQuiz();
+}
+function sendNextRound(){ publish({t:"again",s:S.seed,r:NET.round,prev:NET.prior}); }
+function newOnlineRound(){ NET.prior=S.seed;NET.round++;setupOnlineRound(randId());sendNextRound(); }
+function syncQuiz(){
+  if(!S.joined||NET.closed||!isOnline()||!S.qs.length||S.quiz.length!==S.qs.length)return;
+  if(!NET.quizAck)publish({t:"quiz",a:S.quiz,n:S.me});
+  if(!S.partnerQuiz)publish({t:"sync",want:"quiz"});
+}
+function continueOnPhone(){
+  if(!S.joined||!S.qs.length)return;
+  const role=S.role,me=S.me,other=S.partner,mine=S.quiz.slice(),theirs=S.partnerQuiz?.slice()||[],i=S.idx;
+  if(!NET.closed)publish({t:"bye",n:S.me});
+  dropNet();S.topic=null;S.role=null;S.mode="local";S.offlineRole=role;S.localNames=[me,other];S.joined=false;
+  S.p1=mine;S.p2=theirs;S.turn=1;S.idx=i;
+  if(i<S.qs.length){show("quiz");renderQuiz();}
+  else if(theirs.length===S.qs.length){if(!["games","likely","lie","num","duel","abc","result"].includes(currentScreen()))startGames();else syncPlayerStrip();}
+  else {S.turn=2;S.idx=0;show("quiz");renderQuiz();toast("إجاباتك موجودة. دلوقتي دور "+other);}
 }
 
 function publish(o){
   o.id=Math.random().toString(16).slice(2,10);
   o.from=MY_ID;
+  if(o.s===undefined)o.s=S.seed;if(o.r===undefined)o.r=NET.round;
   const body=JSON.stringify(o);
-  NET.clients.forEach(c=>{ if(c.connected){ try{ c.publish(S.topic, body); }catch(e){} } });
+  NET.clients.forEach(c=>{ if(c.connected&&c.kblzSubscribed){ try{ c.publish(S.topic, body); }catch(e){} } });
 }
 
 function announce(){
-  if(!S.topic) return;
-  if(S.role==="host") publish({t:"here", n:S.me, s:S.seed});
-  else if(S.role==="guest" && !S.joined) publish({t:"join", n:S.me});
+  if(!S.topic||NET.closed||!isOnline())return;
+  if(S.joined){publish({t:"presence"});syncQuiz();}
+  else if(S.role==="guest")publish({t:"join",n:S.me});
 }
 
-function attach(c){
+function attach(c,topic){
   c.on("connect",()=>{
-    if(!NET.clients.includes(c)) NET.clients.push(c);
-    if(S.topic){ try{ c.subscribe(S.topic); }catch(e){} }
-    updateNetState();
-    setTimeout(announce,150);
+    if(S.topic!==topic||!NET.clients.includes(c))return;
+    c.kblzSubscribed=false;
+    c.subscribe(topic,(e)=>{if(e||S.topic!==topic||!NET.clients.includes(c)||!c.connected)return;c.kblzSubscribed=true;announce();updateNetState();});
   });
-  c.on("message",(t,pl)=>onMsg(pl));
-  c.on("close",()=>{ NET.clients=NET.clients.filter(x=>x!==c); updateNetState(); });
-  c.on("offline",()=>updateNetState());
-  c.on("reconnect",()=>{ if(S.topic){ try{ c.subscribe(S.topic); }catch(e){} } });
-  c.on("error",()=>{});
+  c.on("message",(t,pl)=>{if(t===topic&&S.topic===topic&&NET.clients.includes(c))onMsg(pl);});
+  const down=()=>{c.kblzSubscribed=false;if(S.topic===topic&&NET.clients.includes(c))updateNetState();};
+  c.on("close",down);c.on("offline",down);c.on("error",()=>{});
 }
 
 let loadMqttJob;
@@ -1371,16 +1401,16 @@ async function ensureNet(force){
   const topic=S.topic; let lib;
   try{lib=await loadMqtt();}catch(e){return false;}
   if(!topic||topic!==S.topic)return false;
-  if(!NET.started || force){
+  if(!NET.started){
     NET.started=true;
     BROKERS.forEach(url=>{
       const c=lib.connect(url,{clientId:"kblz_"+Math.random().toString(16).slice(2,10),
-        keepalive:25, clean:true, connectTimeout:7000, reconnectPeriod:3000});
-      attach(c);
+        keepalive:20, clean:true, connectTimeout:7000, reconnectPeriod:2500, resubscribe:false, queueQoSZero:false});
+      attach(c,topic);
       NET.clients.push(c);
     });
-  } else {
-    NET.clients.forEach(c=>{ if(!c.connected){ try{ c.reconnect(); }catch(e){} } });
+  } else if(force){
+    NET.clients.forEach(c=>{ if(!c.connected&&!c.reconnecting){ try{ c.reconnect(); }catch(e){} } });
   }
   return new Promise(res=>{
     const t0=Date.now();
@@ -1393,35 +1423,25 @@ async function ensureNet(force){
 }
 
 function startHeartbeat(){
-  if(NET.hb) clearInterval(NET.hb);
-  NET.hb=setInterval(()=>{
-    if(!S.topic) return;
-    if(S.role==="host") publish({t:"hb"});
-    else if(S.role==="guest" && S.joined && Date.now()-NET.lastHeard>22000){
-      netbar("شريكك مش متوصل دلوقتي — استنى شوية أو دوس جرّب تاني", true);
-    }
-  },8000);
+  if(NET.hb)clearInterval(NET.hb);
+  NET.hb=setInterval(()=>{if(S.topic){announce();updateNetState();}},3200);
 }
-
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden) return;
-  if(S.mode==="online" && S.topic){
-    NET.clients.forEach(c=>{ if(!c.connected){ try{ c.reconnect(); }catch(e){} } });
-    setTimeout(()=>{ if(isOnline()) announce(); updateNetState(); },800);
-  }
+  if(!document.hidden&&S.mode==="online"&&S.topic){ensureNet(true);announce();updateNetState();}
 });
-window.addEventListener("online",()=>{ if(S.mode==="online") ensureNet(true); });
+window.addEventListener("online",()=>{if(S.mode==="online"&&S.topic)ensureNet(true).then(()=>{announce();updateNetState();});});
+window.addEventListener("offline",()=>{if(S.mode==="online"&&S.topic&&S.joined)netbar("الاتصال قطع. إجاباتك لسه موجودة.",true,true);});
 
 async function host(){
   const name=onlineName();if(!name)return;
   S.mode="online"; S.role="host"; S.joined=false; S.partnerKnown=false; S.partner="شريكك";
   S.me=name;
-  S.room=roomCode(); S.topic="kblz/v2/"+S.room;
+  dropNet();resetRound();S.room=roomCode(); S.topic="kblz/v3/"+S.room;
   S.seed=randId(); S.qs=pickRound(S.room+"-"+S.seed,2);
   $("#room-code").textContent=S.room; show("lobby");
   $("#lobby-state").textContent="بنوصل بالسيرفر…"; $("#lobby-state").classList.remove("wait");
-  const ok=await ensureNet();
-  startHeartbeat();
+  const topic=S.topic;startHeartbeat();const ok=await ensureNet();
+  if(S.topic!==topic||S.joined)return;
   if(ok){ netbar(null); $("#lobby-state").textContent="مستنيين شريكك…"; $("#lobby-state").classList.add("wait"); announce(); }
   else { $("#lobby-state").textContent="مش متوصل"; $("#lobby-state").classList.add("wait");
     netbar("مش متوصل بالسيرفر — الكود مش شغال لحد ما الاتصال يقوم", true); }
@@ -1433,11 +1453,11 @@ async function joinRoom(){
   S.me=name;
   const c=($("#join-code").value||"").trim().toUpperCase();
   if(c.length<4){ toast("الكود ناقص"); return; }
-  S.room=c; S.topic="kblz/v2/"+c;
+  dropNet();resetRound();S.room=c; S.topic="kblz/v3/"+c;
   S.seed=null; S.qs=pickRound(c+"-pending",2);
   $("#wait-title").textContent="بندخل الغرفة…"; $("#wait-sub").textContent="لحظة واحدة"; show("wait");
-  const ok=await ensureNet();
-  startHeartbeat();
+  const topic=S.topic;startHeartbeat();const ok=await ensureNet();
+  if(S.topic!==topic||S.joined)return;
   if(!ok){
     $("#wait-title").textContent="مش متوصل بالسيرفر";
     $("#wait-sub").textContent="اتأكد من النت وجرّب تاني";
@@ -1446,7 +1466,7 @@ async function joinRoom(){
   }
   announce();
   setTimeout(()=>{
-    if(S.joined) return;
+    if(S.joined||S.topic!==topic) return;
     $("#wait-title").textContent="الكود مش موجود أو الغرفة قفلت";
     $("#wait-sub").textContent="اتأكد من الكود، أو خلي شريكك يعمل غرفة جديدة ويبعتلك الكود الجديد";
     netbar("مفيش غرفة بالكود ده", true);
@@ -1466,7 +1486,7 @@ $("#local-names").onsubmit=(e)=>{
   e.preventDefault();
   const inputs=[$("#local-name-1"),$("#local-name-2")], names=inputs.map(i=>nameText(i.value));
   const missing=names.findIndex(n=>!n); if(missing!==-1){inputs[missing].focus();toast("اكتبوا الاسمين الأول");return;}
-  S.localNames=names; S.mode="local"; S.turn=1; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null;
+  S.localNames=names; S.mode="local"; S.offlineRole=null; S.turn=1; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null;
   S.seed=null; S.qs=pickRound("local-"+Date.now(),2);
   S.lkTurn=1; S.lkIdx=0; S.lk1=[]; S.lk2=[]; S.partnerLikely=null;
   S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
@@ -1480,8 +1500,8 @@ $("#copy-code").onclick=async()=>{ try{ await navigator.clipboard.writeText(S.ro
   catch(e){ toast("الكود: "+S.room); } };
 function dropNet(){
   if(NET.hb){ clearInterval(NET.hb); NET.hb=null; }
-  NET.clients.forEach(c=>{ try{ c.end(true); }catch(e){} });
-  NET.clients=[]; NET.started=false; NET.seen=new Set(); netbar(null);
+  const clients=NET.clients;NET.clients=[];NET.started=false;NET.seen=new Set();NET.peer=null;NET.closed=false;NET.quizAck=false;NET.round=0;NET.prior=null;NET.lastHeard=0;
+  clients.forEach(c=>{try{c.end(true);}catch(e){}});netbar(null);
 }
 $$("[data-back]").forEach(b=>b.onclick=()=>{ dropNet(); S.topic=null; show("home"); });
 $("#g-likely").onclick=()=>{
@@ -1522,14 +1542,18 @@ $("#to-result").onclick=()=>{
   toast("لسه محتاجين الجولة تكتمل");
 };
 $("#again").onclick=()=>{
-  S.quiz=[]; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null; S.turn=1; S.joined=false;
+  if(!isLocal()){
+    if(NET.closed){updateNetState();return;}
+    if(!isOnline()||Date.now()-NET.lastHeard>14000){updateNetState();return;}
+    if(S.role==="host")newOnlineRound();
+    else{publish({t:"againreq"});toast("مستنيين "+S.partner+" يبدأ الجولة الجديدة");}
+    return;
+  }
+  S.offlineRole=null;S.quiz=[]; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null; S.turn=1; S.joined=false;
   S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lkTurn=1; S.lk1=[]; S.lk2=[];
   S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
   S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0}; S.duel=null; S.abc=null; liePick=-1;
-  if(isLocal()){ S.qs=pickRound("local-"+Date.now(),2); S.idx=0; show("quiz"); renderQuiz(); }
-  else if(S.role==="host"){ S.seed=randId(); S.qs=pickRound(S.room+"-"+S.seed,2);
-    publish({t:"again", s:S.seed}); S.idx=0; show("quiz"); renderQuiz(); }
-  else { publish({t:"againreq"}); toast("مستنيين "+S.partner+" يبدأ الجولة الجديدة"); }
+  S.qs=pickRound("local-"+Date.now(),2); S.idx=0; show("quiz"); renderQuiz();
 };
 $("#to-home").onclick=()=>{ dropNet(); S.topic=null; show("home"); };
 
