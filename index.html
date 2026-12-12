@@ -578,6 +578,7 @@ function renderQuiz(){
     : (S.role==="host" ? "انت "+S.me : "انت "+S.me);
 }
 function pickQuiz(i){
+  if(S.idx>=S.qs.length) return;
   if(isLocal()){ (S.turn===1?S.p1:S.p2)[S.idx]=i; } else { S.quiz[S.idx]=i; }
   S.idx++;
   if(S.idx<S.qs.length) return renderQuiz();
@@ -783,6 +784,7 @@ function renderDuel(){
   });
 }
 function pickDuel(i){
+  if(!S.duel || S.duel.idx>=duelItems(S.duel.kind).length) return;
   if(isLocal()){
     (S.duel.turn===1?S.duel.p1:S.duel.p2)[S.duel.idx]=i;
     S.duel.idx++;
@@ -970,14 +972,14 @@ function onMsg(payload){
   }
   if(m.t==="quiz"){
     const arr=Array.isArray(m.a)?m.a:[];
-    if(arr.length!==S.qs.length) return;
-    S.partnerQuiz=arr; S.partnerName=m.n||S.partner;
+    if(abcCount(arr)<S.qs.length) return;
+    S.partnerQuiz=arr.slice(0,S.qs.length); S.partnerName=m.n||S.partner;
     if(S.quiz.length===S.qs.length) startGames();
   }
   if(m.t==="likely"){
     const arr=Array.isArray(m.a)?m.a:[];
-    if(arr.length!==LIKELY.length) return;
-    S.partnerLikely=arr;
+    if(abcCount(arr)<LIKELY.length) return;
+    S.partnerLikely=arr.slice(0,LIKELY.length);
     if(S.likely.length===LIKELY.length) finishLikely(S.likely,S.partnerLikely);
   }
   if(m.t==="lie"){ S.lie.theirs=m.v; if(S.lie.mine) renderLieGuess(); }
@@ -987,7 +989,9 @@ function onMsg(payload){
   if(m.t==="duel"){
     if(!S.duel) S.duel={kind:m.g, idx:0, mine:[], theirs:null, turn:1, p1:[], p2:[]};
     if(S.duel.kind!==m.g) return;
-    S.duel.theirs=Array.isArray(m.a)?m.a:[];
+    const da=Array.isArray(m.a)?m.a:[];
+    if(abcCount(da)<duelItems(S.duel.kind).length) return;
+    S.duel.theirs=da.slice(0,duelItems(S.duel.kind).length);
     if(S.duel.mine.length>=duelItems(S.duel.kind).length) finishDuel(S.duel.mine,S.duel.theirs);
   }
   if(m.t==="abc"){
