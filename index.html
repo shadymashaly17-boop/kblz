@@ -332,7 +332,7 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;",
 const S={ mode:null, role:null, room:null, me:"", partner:"شريكك",
   quiz:[], partnerQuiz:null, idx:0, turn:1, p1:[], p2:[],
   likely:[], partnerLikely:null, lkIdx:0, lkTurn:1, lk1:[], lk2:[],
-  lie:{mine:null, theirs:null}, num:{mine:null, theirs:null, guess:null, theirGuess:null},
+  lie:{mine:null, theirs:null}, num:{mine:null, theirs:null, guess:null, theirGuess:null, sent:false},
   gameScore:{likely:0,lie:0,num:0}, client:null, topic:null };
 
 const isLocal = ()=>S.mode==="local";
@@ -476,10 +476,11 @@ function showLieResult(){
 /* ================================ خمّن الرقم ================================ */
 function startNum(){
   if(!S.num.mine) S.num.mine=1+Math.floor(Math.random()*50);
-  if(!isLocal() && !S.num.theirs){
-    $("#num-reveal").innerHTML='<div>رقمك انت<b>🙈</b><br><span style="font-size:11.5px">مخفي</span></div>'+
-      '<div>رقم '+esc(S.partner)+'<b>…</b></div>';
-    publish({t:"num", v:S.num.mine, n:S.me});
+  // ابعت رقمي مرة واحدة بس، حتى لو رقم شريكي وصلني الأول
+  if(!isLocal() && !S.num.sent){ S.num.sent=true; publish({t:"num", v:S.num.mine, n:S.me}); }
+  if(!isLocal() && S.num.theirs==null){
+    $("#num-reveal").innerHTML='<div>رقمك انت<b>🙈</b><br><span style="font-size:11.5px">مخفي — شريكك هو اللي شايفه</span></div>'+
+      '<div>رقم '+esc(S.partner)+'<b>…</b><br><span style="font-size:11.5px">مستنيين رقمه يظهر</span></div>';
     return;
   }
   renderNum();
@@ -741,7 +742,7 @@ $("#go-online").onclick=()=>show("mode");
 $("#go-local").onclick=()=>{
   S.mode="local"; S.turn=1; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null;
   S.lkTurn=1; S.lkIdx=0; S.lk1=[]; S.lk2=[]; S.partnerLikely=null;
-  S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null};
+  S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
   S.gameScore={likely:0,lie:0,num:0}; liePick=-1;
   show("quiz"); renderQuiz();
 };
@@ -781,7 +782,7 @@ $("#to-result").onclick=()=>{
 $("#again").onclick=()=>{
   S.quiz=[]; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null; S.turn=1; S.joined=false;
   S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lkTurn=1; S.lk1=[]; S.lk2=[];
-  S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null};
+  S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
   S.gameScore={likely:0,lie:0,num:0}; liePick=-1;
   if(isLocal()){ show("quiz"); renderQuiz(); }
   else { announce(); S.idx=0; show("quiz"); renderQuiz(); }
