@@ -896,7 +896,7 @@ function showResult(){
     "خمّن الرقم: "+g.num+" إجابة صح<br>"+
     "لو خيروك: اتفقتوا في <b>"+(g.duel||0)+"</b> من "+DUEL.length+"<br>"+
     "كوبين: اتفقتوا في <b>"+(g.cup||0)+"</b> من "+CUP.length+"<br>"+
-    "تحدي الحروف: "+(S.abc && S.abc.mine && S.abc.mine.length?"خلصتوه 👏":"لسه");
+    "تحدي الحروف: "+((S.abc && ((S.abc.mine&&S.abc.mine.length)||(S.abc.p1&&S.abc.p1.length)))?"خلصتوه 👏":"لسه");
   show("result");
   if(pct>=65) confetti();
 }
