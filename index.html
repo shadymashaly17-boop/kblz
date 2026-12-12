@@ -19,8 +19,8 @@
     radial-gradient(900px 500px at 10% 110%,#6d1b4a 0,transparent 55%),
     linear-gradient(160deg,var(--bg) 0,var(--bg2) 100%);
     background-attachment:fixed;color:var(--ink);font-family:'Cairo',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
-    font-size:16px;line-height:1.7;overflow-x:hidden}
-  .wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(26px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+    font-size:17px;line-height:1.8;overflow-x:hidden}
+  .wrap{max-width:520px;margin:0 auto;padding:18px 16px calc(26px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
   .screen{display:none;flex:1;flex-direction:column;animation:in .3s cubic-bezier(.2,.8,.2,1)}
   .screen.on{display:flex}
   @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -30,7 +30,7 @@
     display:grid;place-items:center;font-size:17px;box-shadow:0 8px 24px rgba(255,92,138,.35)}
   .tag{text-align:center;color:var(--muted);font-size:13.5px;margin:2px 0 16px}
   .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
-    border-radius:22px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);margin-bottom:12px}
+    border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);margin-bottom:12px}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;
     border-radius:18px;border:0;font:inherit;font-weight:800;font-size:16.5px;color:#fff;
     background:linear-gradient(135deg,var(--pink),var(--purple));cursor:pointer;
@@ -55,10 +55,10 @@
   .progress{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:4px 0 12px}
   .progress i{display:block;height:100%;width:0;border-radius:999px;
     background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .35s cubic-bezier(.2,.8,.2,1)}
-  .q{font-size:21px;font-weight:800;line-height:1.5;margin:8px 0 14px}
+  .q{font-size:23px;font-weight:800;line-height:1.5;margin:8px 0 14px}
   .opts{display:flex;flex-direction:column;gap:9px}
-  .opt{text-align:right;padding:14px 15px;border-radius:16px;border:1px solid var(--line);
-    background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:15.5px;cursor:pointer;
+  .opt{text-align:right;padding:16px 16px;border-radius:16px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:16.5px;cursor:pointer;
     transition:transform .1s,background .2s,border-color .2s}
   .opt:active{transform:scale(.985)}
   .opt.sel{background:linear-gradient(135deg,rgba(255,92,138,.28),rgba(168,85,247,.28));border-color:rgba(255,92,138,.7)}
@@ -83,6 +83,8 @@
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
   .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(106vh) rotate(540deg);opacity:.15}}
+  .guide{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:11px 14px;
+    font-size:14px;color:#d8cff5;margin:2px 0 14px;line-height:1.75}
   .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
   .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(61,220,151,.15);color:var(--mint);
     padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
@@ -91,8 +93,8 @@
     background:rgba(255,255,255,.05);cursor:pointer;text-align:right;color:var(--ink);font:inherit;width:100%}
   .tile .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;
     background:linear-gradient(135deg,rgba(255,92,138,.35),rgba(168,85,247,.35));flex:0 0 auto}
-  .tile b{display:block;font-size:15.5px}
-  .tile span{font-size:12.5px;color:var(--muted)}
+  .tile b{display:block;font-size:16.5px}
+  .tile span{font-size:13.5px;color:var(--muted)}
   .num{font-size:52px;font-weight:900;text-align:center;letter-spacing:2px;
     background:linear-gradient(135deg,var(--mint),#7bdff2);-webkit-background-clip:text;background-clip:text;color:transparent}
   .reveal{display:flex;gap:10px;margin-top:10px}
@@ -106,6 +108,7 @@
   <div class="tag">أسئلة وألعاب للاتنين — أونلاين بكود، أو على موبايل واحد</div>
 
   <section class="screen on" id="s-home">
+    <div class="guide">دي لعبة الاتنين: تسألوا بعض، وتلعبوا ألعاب، وتشوفوا نسبة توافقكم في الآخر. اختار تبدأوا أونلاين بكود، أو على موبايل واحد.</div>
     <div class="card stack">
       <button class="tile" id="go-online"><span class="ico">🔗</span><span><b>لاعبوا بعض أونلاين</b><span>واحد يعمل غرفة ويطلع كود</span></span></button>
       <button class="tile" id="go-local"><span class="ico">📱</span><span><b>على موبايل واحد</b><span>تبادلوا الجهاز، نفس الأسئلة والألعاب</span></span></button>
@@ -119,6 +122,7 @@
   </section>
 
   <section class="screen" id="s-mode">
+    <div class="guide">اكتب اسمك اللي هيظهر لشريكك. لو انت اللي هتبعت الكود دوس «اعمل غرفة»، ولو الكود معاك دوس «عندي كود».</div>
     <div class="card stack">
       <h3>اسمك</h3>
       <input id="my-name" maxlength="14" placeholder="مثال: شادي" autocomplete="nickname">
@@ -129,6 +133,7 @@
   </section>
 
   <section class="screen" id="s-lobby">
+    <div class="guide">ده كود الغرفة. ابعته لشريكك على واتساب، وأول ما يدخله في اللعبة عنده هتبدأوا على طول.</div>
     <div class="card stack">
       <h3>الغرفة جاهزة</h3>
       <div class="code" id="room-code">·····</div>
@@ -140,6 +145,7 @@
   </section>
 
   <section class="screen" id="s-join">
+    <div class="guide">اكتب الكود اللي شريكك بعتهولك — خمسة حروف أو أرقام — ودوس «يلا ندخل».</div>
     <div class="card stack">
       <h3>اكتب الكود</h3>
       <input id="join-code" maxlength="5" placeholder="K7M2Q" autocapitalize="characters"
@@ -150,6 +156,7 @@
   </section>
 
   <section class="screen" id="s-quiz">
+    <div class="guide">جاوب لوحدك، من غير ما تشوف إجابة شريكك. في الآخر إجاباتكم بتتكشف مع بعض.</div>
     <div class="who"><span id="quiz-who"></span><span id="quiz-count"></span></div>
     <div class="progress"><i id="bar"></i></div>
     <div class="card" style="flex:1">
@@ -161,6 +168,7 @@
   </section>
 
   <section class="screen" id="s-wait">
+    <div class="guide">استنى شوية. أول ما شريكك يخلص، هنكمّل مع بعض على طول.</div>
     <div class="spacer"></div>
     <div class="card" style="text-align:center">
       <div style="font-size:38px">💌</div>
@@ -172,6 +180,7 @@
   </section>
 
   <section class="screen" id="s-games">
+    <div class="guide">اختار لعبة. كل لعبة بتاخد دقيقتين، ونتايجها بتتحسب في آخر الجولة.</div>
     <div class="card stack">
       <h3 style="font-size:17px">ألعاب الجولة</h3>
       <button class="tile" id="g-likely"><span class="ico">🤔</span><span><b>مين الأكثر احتمالاً</b><span>٤ مواقف — مين فيكم أقرب ليها؟</span></span></button>
@@ -183,6 +192,7 @@
   </section>
 
   <section class="screen" id="s-likely">
+    <div class="guide">اقرا الموقف واختار مين فيكم أقرب ليه. مفيش صح وغلط — إحنا بنشوف اتفقتوا ولا لأ.</div>
     <div class="who"><span>مين الأكثر احتمالاً</span><span id="lk-count"></span></div>
     <div class="progress"><i id="lk-bar"></i></div>
     <div class="card" style="flex:1">
@@ -192,6 +202,7 @@
   </section>
 
   <section class="screen" id="s-lie">
+    <div class="guide">اكتب حاجتين صح عنك وواحدة كذب، وحدد الكذبة. شريكك هيحاول يلاقيها.</div>
     <div class="card" id="lie-write">
       <h3 style="font-size:17px">اكتب ٣ حاجات عنك</h3>
       <div class="hint" style="text-align:right;margin:4px 0 8px">اتنين صح وواحدة كذب. شريكك هيحاول يلاقي الكذبة.</div>
@@ -218,6 +229,7 @@
   </section>
 
   <section class="screen" id="s-num">
+    <div class="guide">رقمك انت ورقم شريكك ظاهرين تحت. اسألوه أسئلة نعم/لا لحد ما تقربوا، وبعدين اكتبوا تخمينكم.</div>
     <div class="card">
       <h3 style="font-size:17px">خمّن الرقم</h3>
       <div class="hint" style="text-align:right;margin:4px 0 10px">كل واحد هيجيله رقم من ١ لـ٥٠، والرقم ده بيظهر لشريكك بس. اسألوه أسئلة نعم/لا لحد ما تعرفوا الرقم، وبعدين اكتبوا تخمينكم.</div>
@@ -236,6 +248,7 @@
   </section>
 
   <section class="screen" id="s-result">
+    <div class="guide">دي نسبة توافقكم من إجابات الأسئلة. تحت كل سؤال اختلفتوا فيه، ونتايج الألعاب.</div>
     <div class="card">
       <div class="score" id="score">0<small>%</small></div>
       <div class="verdict" id="verdict"></div>
