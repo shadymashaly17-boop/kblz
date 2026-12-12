@@ -476,17 +476,19 @@ function showLieResult(){
 function startNum(){
   if(!S.num.mine) S.num.mine=1+Math.floor(Math.random()*50);
   if(!isLocal() && !S.num.theirs){
-    $("#num-reveal").innerHTML='<div>رقمك انت<b>'+S.num.mine+'</b></div><div>مستنيين رقم '+esc(S.partner)+'<b>…</b></div>';
+    $("#num-reveal").innerHTML='<div>رقمك انت<b>🙈</b><br><span style="font-size:11.5px">مخفي</span></div>'+
+      '<div>رقم '+esc(S.partner)+'<b>…</b></div>';
     publish({t:"num", v:S.num.mine, n:S.me});
     return;
   }
   renderNum();
 }
 function renderNum(){
-  const mine=S.num.mine, theirs=S.num.theirs;
+  // رقمك انت مخفي عنك (هو على جبهتك) — اللي بتشوفه هو رقم شريكك
   $("#num-reveal").innerHTML =
-    '<div>رقمك انت<b>'+mine+'</b><br><span style="font-size:11.5px">متقولهوش</span></div>'+
-    '<div>رقم '+esc(S.partner)+'<b>'+(theirs||"—")+'</b><br><span style="font-size:11.5px">اسأله نعم/لا</span></div>';
+    '<div>رقمك انت<b>🙈</b><br><span style="font-size:11.5px">مخفي — شريكك هو اللي شايفه</span></div>'+
+    '<div>رقم '+esc(S.partner)+'<b>'+(S.num.theirs==null?"…":S.num.theirs)+'</b><br>'+
+    '<span style="font-size:11.5px">اسأله أسئلة نعم/لا</span></div>';
 }
 $("#num-send").onclick=()=>{
   const v=parseInt($("#num-guess").value,10);
@@ -512,7 +514,7 @@ function checkNumResult(){
   const theirRight = S.num.guess===S.num.theirs;
   S.gameScore.num = (mineRight?1:0)+(theirRight?1:0);
   $("#num-result").textContent = (theirRight?"جبت رقمه ✅":"ماجبتوش ❌") + " · " + (mineRight?"هو جاب رقمك ✅":"هو ماجابش رقمك ❌");
-  $("#num-detail").textContent = "رقمك: "+S.num.mine+" · رقمه: "+S.num.theirs;
+  $("#num-detail").textContent = "دلوقتي بس: رقمك كان "+S.num.mine+" ورقمه "+S.num.theirs;
 }
 
 /* ================================ النتيجة ================================ */
@@ -552,6 +554,8 @@ function showResult(){
 /* ================================ أونلاين ================================ */
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const NET={clients:[], seen:new Set(), lastHeard:0, hb:null, started:false};
+// كل تابة ليها رقم خاص بيها — أي رسالة جاية برقمي أنا بتتجاهل (البوكر بيرجّع الرسايل لنفس اللاعب)
+const MY_ID="p"+Math.random().toString(16).slice(2,10);
 
 function isOnline(){ return NET.clients.some(c=>c.connected); }
 
@@ -588,6 +592,8 @@ function updateNetState(){
 function onMsg(payload){
   let m; try{ m=JSON.parse(payload.toString()); }catch(e){ return; }
   if(!m||!m.t) return;
+  if(m.from===MY_ID) return;            // رسالتي أنا — مش من الشريك
+  if(m.from===undefined && m.t!=="hb") return; // رسالة قديمة من غير هوية: منعاً للخلط
   if(m.id){ if(NET.seen.has(m.id)) return; NET.seen.add(m.id); if(NET.seen.size>200) NET.seen=new Set([...NET.seen].slice(-100)); }
   if(m.t!=="hb") NET.lastHeard=Date.now();
   if(m.t==="join"&&S.role==="host"&&S.topic){
@@ -600,8 +606,18 @@ function onMsg(payload){
     netbar(null);
     S.idx=0; show("quiz"); renderQuiz();
   }
-  if(m.t==="quiz"){ S.partnerQuiz=m.a||[]; if(S.quiz.length===QUESTIONS.length) startGames(); }
-  if(m.t==="likely"){ S.partnerLikely=m.a||[]; if(S.likely.length===LIKELY.length) finishLikely(S.likely,S.partnerLikely); }
+  if(m.t==="quiz"){
+    const arr=Array.isArray(m.a)?m.a:[];
+    if(arr.length!==QUESTIONS.length) return;
+    S.partnerQuiz=arr; S.partnerName=m.n||S.partner;
+    if(S.quiz.length===QUESTIONS.length) startGames();
+  }
+  if(m.t==="likely"){
+    const arr=Array.isArray(m.a)?m.a:[];
+    if(arr.length!==LIKELY.length) return;
+    S.partnerLikely=arr;
+    if(S.likely.length===LIKELY.length) finishLikely(S.likely,S.partnerLikely);
+  }
   if(m.t==="lie"){ S.lie.theirs=m.v; if(S.lie.mine) renderLieGuess(); }
   if(m.t==="lieguess"){ if(S.lie.mine){ S.lie.mine.guess=m.v; S.lie.theirs={t:S.lie.mine.t,lie:S.lie.mine.lie,guess:m.v}; showLieResult(); } }
   if(m.t==="num"){ S.num.theirs=m.v; renderNum(); }
@@ -610,6 +626,7 @@ function onMsg(payload){
 
 function publish(o){
   o.id=Math.random().toString(16).slice(2,10);
+  o.from=MY_ID;
   const body=JSON.stringify(o);
   NET.clients.forEach(c=>{ if(c.connected){ try{ c.publish(S.topic, body); }catch(e){} } });
 }
@@ -715,6 +732,7 @@ async function joinRoom(){
 
 /* ================================ الانتقالات ================================ */
 function startGames(){
+  if(!isLocal() && (!S.partnerQuiz || S.partnerQuiz.length!==QUESTIONS.length)) return;
   S.gameScore={likely:0,lie:0,num:0};
   show("games");
 }
