@@ -224,6 +224,7 @@
       </div>
     </div>
     <div class="dots" id="dots"></div>
+    <div class="hint" id="q-cheer" style="margin-top:10px"></div>
   </section>
 
   <section class="screen" id="s-wait">
@@ -245,6 +246,9 @@
       <button class="tile" id="g-likely"><span class="ico">🤔</span><span><b>مين الأكثر احتمالاً</b><span>٤ مواقف — مين فيكم أقرب ليها؟</span></span></button>
       <button class="tile" id="g-lie"><span class="ico">🎭</span><span><b>حقيقتان وكذبة</b><span>اكتب ٣ حاجات، وشريكك يلاقي الكذبة</span></span></button>
       <button class="tile" id="g-num"><span class="ico">🔢</span><span><b>خمّن الرقم</b><span>رقم على جبهتك، والتاني بيسأل نعم/لا</span></span></button>
+      <button class="tile" id="g-duel"><span class="ico">🤷</span><span><b>لو خيروك</b><span>اختيارين، وكل واحد يختار — شوفوا هتتفقوا ولا لأ</span></span></button>
+      <button class="tile" id="g-cup"><span class="ico">🥤</span><span><b>كوبين: توكسيك ولا نورمال</b><span>تصرفات — تحطها في أنهي كوب؟</span></span></button>
+      <button class="tile" id="g-abc"><span class="ico">🔤</span><span><b>تحدي الحروف</b><span>حرف وموضوع، وكل واحد يكتب اللي في دماغه</span></span></button>
     </div>
     <div class="spacer"></div>
     <button class="btn" id="to-result">شوف النتيجة</button>
@@ -306,6 +310,35 @@
     </div>
   </section>
 
+  <section class="screen" id="s-duel">
+    <div class="guide" id="duel-guide">اختار بسرعة من غير تفكير كتير — إحنا بنشوف مين شبه مين.</div>
+    <div class="who"><span id="duel-title">لو خيروك</span><span id="duel-count"></span></div>
+    <div class="progress"><i id="duel-bar"></i></div>
+    <div class="card" style="flex:1">
+      <div class="q" id="duel-q"></div>
+      <div class="opts" id="duel-opts"></div>
+    </div>
+    <button class="btn ghost small" id="duel-back">رجوع للألعاب</button>
+  </section>
+
+  <section class="screen" id="s-abc">
+    <div class="guide">حرف وموضوع — كل واحد يكتب أول حاجة تيجي في دماغه، وبعدين نشوف.</div>
+    <div class="who"><span>تحدي الحروف</span><span id="abc-count"></span></div>
+    <div class="progress"><i id="abc-bar"></i></div>
+    <div class="card" id="abc-play">
+      <div class="pill" id="abc-letter">حرف</div>
+      <div class="q" id="abc-cat"></div>
+      <input id="abc-input" maxlength="40" placeholder="اكتب إجابتك في كلمة أو اتنين">
+      <div style="margin-top:10px"><button class="btn" id="abc-send">ابعتها</button></div>
+    </div>
+    <div class="card" id="abc-reveal" style="display:none">
+      <h3 style="font-size:17px">اللي كتبتوه</h3>
+      <div id="abc-list"></div>
+      <div style="margin-top:12px"><button class="btn" id="abc-back">رجوع للألعاب</button></div>
+    </div>
+    <div class="hint" id="abc-note"></div>
+  </section>
+
   <section class="screen" id="s-result">
     <div class="guide">دي نسبة توافقكم من إجابات الأسئلة. تحت كل سؤال اختلفتوا فيه، ونتايج الألعاب.</div>
     <div class="card">
@@ -339,26 +372,125 @@ const $=(s)=>document.querySelector(s), $$=(s)=>[...document.querySelectorAll(s)
 
 /* ================================ المحتوى ================================ */
 // kind: guess = عن الشريك (واحد بيخمّن والتاني بيجاوب عن نفسه) · self = عام · scene = موقف
-const QUESTIONS=[
-  {k:"guess",g:"شريكك لو زهقان، بيروح فين؟",s:"إنت لو زهقان، بتروح فين؟",
-   o:["ينام ويقفل الدنيا","يقعد معايا ونتكلم","يخرج يتمشى لوحده","يفتح موبايله ويتفرج"]},
-  {k:"guess",g:"شريكك بيعرفك أكتر من إيه؟",s:"إنت حاسس إن شريكك بيعرفك أكتر من إيه؟",
-   o:["مزاجي من نظرة","اللي أنا خايف أقوله","اللي بيفرحني","اللي بيعصبني"]},
-  {k:"guess",g:"أكتر حاجة شريكك بيحبها فيك؟",s:"إيه أكتر حاجة بتفتخر بيها في نفسك؟",
-   o:["إني بحن عليه","إني بضحّكه","إني سامع كلامه","إني بجتهد في شغلي/دراستي"]},
-  {k:"self",t:"إيه أهم حاجة في العلاقة من رأيك؟",
-   o:["الصراحة مهما كانت قاسية","الاهتمام بالتفاصيل الصغيرة","إننا نتكلم كل يوم","إن كل واحد يبقى له مساحته"]},
-  {k:"self",t:"لو حصلت مشكلة، مين بيبدأ يصالح؟",
-   o:["أنا على طول","هو على طول","اللي يهدى الأول","بنفضل نستنى بعض"]},
-  {k:"self",t:"الخروجات المفضلة عندك؟",
-   o:["قهوة هادية ونتكلم","مطعم وأكل حلو","خروجة مع أصحابنا","فيلم في البيت"]},
-  {k:"scene",t:"لو شريكك نسي عيد ميلادك، هتعمل إيه؟",s:"لو انت نسيت عيد ميلاد شريكك، هتعمل إيه؟",
-   o:["أزعل وأقوله","أعديها وأقول مش مهم","أفكّره بهزار","أجهزله مفاجأة تانية"]},
-  {k:"scene",t:"لو شريكك مسافر أسبوع من غير نت، هتعمل إيه؟",s:"لو انت مسافر أسبوع من غير نت، هتعمل إيه؟",
-   o:["أكتبله كل يوم وأبعته بعدين","أركز في يومي لحد ما يرجع","أزعل منه","أجهزله حاجة ترجعله"]},
-  {k:"scene",t:"لو شريكك قالك سر كبير، هتعمل إيه؟",s:"لو انت قلت سر كبير لشريكك، بتتوقع إيه؟",
-   o:["أحفظه مهما حصل","أقوله لحد ما أتأكد","مش بحب الأسرار","بقوله لصاحبي بس"]}
+const SECTIONS=[
+  {id:"partner", name:"عن الشريك", emo:"💞", tip:"خمّن شريكك، وشوف بعدين هو كان شايف نفسه إزاي."},
+  {id:"general", name:"كلام عام", emo:"💬", tip:"أسئلة خفيفة بتفتح الكلام."},
+  {id:"scene",  name:"مواقف",    emo:"🎬", tip:"لو حصل كذا… هتعمل إيه؟"},
+  {id:"honest", name:"صراحة",    emo:"🫱", tip:"من غير مبالغة — قول اللي بجد."},
+  {id:"memory", name:"ذكريات",   emo:"📸", tip:"افتكروا حاجات حلوة حصلت بينكم."},
+  {id:"future", name:"أحلام ومستقبل", emo:"🌙", tip:"اتكلموا عن اللي جاي."},
+  {id:"bold",   name:"جرأة محترمة", emo:"🔥", tip:"جرأة في الكلام بس، في حدود الأدب."}
 ];
+const QUESTIONS=[
+  /* ---------- عن الشريك ---------- */
+  {c:"partner",k:"guess",g:"شريكك لو زهقان، بيروح فين؟",s:"إنت لو زهقان، بتروح فين؟",
+   o:["ينام ويقفل الدنيا","يقعد معايا ونتكلم","يخرج يتمشى لوحده","يفتح موبايله ويتفرج"]},
+  {c:"partner",k:"guess",g:"شريكك بيعرفك أكتر من إيه؟",s:"إنت حاسس إن شريكك بيعرفك أكتر من إيه؟",
+   o:["مزاجي من نظرة","اللي أنا خايف أقوله","اللي بيفرحني","اللي بيعصبني"]},
+  {c:"partner",k:"guess",g:"أكتر حاجة شريكك بيحبها فيك؟",s:"إيه أكتر حاجة بتفتخر بيها في نفسك؟",
+   o:["إني بحن عليه","إني بضحّكه","إني سامع كلامه","إني بجتهد في شغلي/دراستي"]},
+  {c:"partner",k:"guess",g:"شريكك بيفضل يقعد معاك فين؟",s:"إنت بتحب تقعد فين أكتر؟",
+   o:["على القهوة","قعدة البيت","مشوار بالعربية","على البحر أو كورنيش"]},
+  {c:"partner",k:"guess",g:"شريكك بيتضايق من إيه فيك أكتر؟",s:"إيه اللي بيتضايقك في نفسك؟",
+   o:["إني بتأخر","إني بزعل بسرعة","إني مش بقول اللي جوايا","إني بنسى المناسبات"]},
+  /* ---------- كلام عام ---------- */
+  {c:"general",k:"self",t:"إيه أهم حاجة في العلاقة من رأيك؟",
+   o:["الصراحة مهما كانت قاسية","الاهتمام بالتفاصيل الصغيرة","إننا نتكلم كل يوم","إن كل واحد يبقى له مساحته"]},
+  {c:"general",k:"self",t:"لو حصلت مشكلة، مين بيبدأ يصالح؟",
+   o:["أنا على طول","هو على طول","اللي يهدى الأول","بنفضل نستنى بعض"]},
+  {c:"general",k:"self",t:"الخروجات المفضلة عندك؟",
+   o:["قهوة هادية ونتكلم","مطعم وأكل حلو","خروجة مع أصحابنا","فيلم في البيت"]},
+  {c:"general",k:"self",t:"إيه اللي يخليك تحس إن حد بيحبك بجد؟",
+   o:["إنه يفتكرني في التفاصيل","إنه يسمعني من غير ما يحكم","إنه يبقى موجود وقت الزنقة","إنه يقولها صريح"]},
+  {c:"general",k:"self",t:"لو معاك يوم فاضي لوحدك، هتعمله إيه؟",
+   o:["أنام وأريح","أخرج أمشي","أقعد على الموبايل","أعمل حاجة بحبها من زمان"]},
+  /* ---------- مواقف ---------- */
+  {c:"scene",k:"scene",t:"لو شريكك نسي عيد ميلادك، هتعمل إيه؟",s:"لو انت نسيت عيد ميلاد شريكك، هتعمل إيه؟",
+   o:["أزعل وأقوله","أعديها وأقول مش مهم","أفكّره بهزار","أجهزله مفاجأة تانية"]},
+  {c:"scene",k:"scene",t:"لو شريكك مسافر أسبوع من غير نت، هتعمل إيه؟",s:"لو انت مسافر أسبوع من غير نت، هتعمل إيه؟",
+   o:["أكتبله كل يوم وأبعته بعدين","أركز في يومي لحد ما يرجع","أزعل منه","أجهزله حاجة ترجعله"]},
+  {c:"scene",k:"scene",t:"لو شريكك قالك سر كبير، هتعمل إيه؟",s:"لو انت قلت سر كبير لشريكك، بتتوقع إيه؟",
+   o:["أحفظه مهما حصل","أقوله لحد ما أتأكد","مش بحب الأسرار","بقوله لصاحبي بس"]},
+  {c:"scene",k:"scene",t:"لو شريكك عصب عليك من غير سبب، هتعمل إيه؟",s:"لو انت عصبت من غير سبب، بتتوقع شريكك يعمل إيه؟",
+   o:["أهديه وأسأله ماله","أسيبله مساحة","أرد عليه بنفس الطريقة","أضحكه لحد ما يهدى"]},
+  {c:"scene",k:"scene",t:"لو شريكك طلع مع أصحابه ومردش عليك، هتعمل إيه؟",s:"لو انت طلعت مع أصحابك ومردتش، بتتوقع إيه؟",
+   o:["أزعل وأقوله","أفكر إنه زهق مني","أكلمه تاني بعدين","مش بيفرق معايا"]},
+  /* ---------- صراحة ---------- */
+  {c:"honest",k:"self",t:"إيه أكتر حاجة بتخاف تقولها لشريكك؟",
+   o:["إني بغير أكتر من اللازم","إني محتاج مساحة","إني اتضايقت من حاجة عملها","إني خايف أخسره"]},
+  {c:"honest",k:"self",t:"لو غلطت غلطة كبيرة، بتعمل إيه؟",
+   o:["أعترف على طول","أحاول أصلحها الأول","أستنى لحد ما يسألني","أهرب من الموضوع"]},
+  {c:"honest",k:"self",t:"إنت بتسمع كلام شريكك ولا بتعمل اللي في دماغك؟",
+   o:["بسمع أكتر","بعمل اللي في دماغي","بسمع بس في الحاجات الكبيرة","بنسى وأعمل اللي أنا عايزه"]},
+  {c:"honest",k:"self",t:"إيه اللي بيخليك تزعل منه بجد؟",
+   o:["الإهمال","الكلام الجارح","الكذب","إنه ميبقاش موجود وقت الزنقة"]},
+  {c:"honest",k:"self",t:"لو شريكك سألك: إنت بتحبني ليه؟ هتجاوب إيه؟",
+   o:["لأنك بتفهمني","لأني مرتاح معاك","مش عارف أقول بالظبط","لأنك أحسن حاجة حصلتلي"]},
+  /* ---------- ذكريات ---------- */
+  {c:"memory",k:"self",t:"أول مرة شفت شريكك، إيه أول حاجة لاحظتها؟",
+   o:["ضحكته","شكله","كلامه","حاجة عملها وخلتني أركز عليه"]},
+  {c:"memory",k:"self",t:"إيه أحلى يوم فاكره بينكم؟",
+   o:["أول مرة اتكلمنا","أول خروجة","يوم اتخانقنا وصالحنا فيه","مفيش يوم محدد، كلهم حلوين"]},
+  {c:"memory",k:"self",t:"إيه الحاجة اللي شريكك عملها وفضلت في دماغك؟",
+   o:["موقف وقف فيه معايا","كلمة قالها وقت الزنقة","هدية بسيطة بس معناها كبير","إنه افتكرني في وقت مش متوقع"]},
+  {c:"memory",k:"self",t:"لو رجعنا لأول يوم، هتعمل إيه غير؟",
+   o:["مش هتكسف","هقول اللي جوايا بدري","هكون أهدى","مش هغير حاجة"]},
+  {c:"memory",k:"self",t:"إيه أغنية أو حاجة بتفكرك بشريكك؟",
+   o:["أغنية كنا بنسمعها","مكان معين","أكلة بنحبها","حاجة بنقولها لبعض"]},
+  /* ---------- أحلام ومستقبل ---------- */
+  {c:"future",k:"self",t:"لو هتعيش في مكان تاني، تختار فين؟",
+   o:["مدينة كبيرة","مكان هادي على البحر","قريب من الأهل","برّه البلد"]},
+  {c:"future",k:"self",t:"إيه الحاجة اللي نفسك تعملها مع شريكك؟",
+   o:["سفرة","بيت صغير يبقى ليكم","مشروع مع بعض","حياة هادية وروتين حلو"]},
+  {c:"future",k:"self",t:"إيه أكتر حاجة بتتمناها في شغلك/دراستك؟",
+   o:["إني أنجح وأثبت نفسي","إني أشتغل حاجة بحبها","إني أجمع فلوس وأبقى مستقر","إني أعمل حاجة تفيد غيري"]},
+  {c:"future",k:"self",t:"بعد ٥ سنين، بتتخيل نفسك فين؟",
+   o:["مستقر مع شريكي","مشغول في شغلي","متعلم حاجة جديدة","مش عارف، باخدها يوم بيوم"]},
+  {c:"future",k:"self",t:"إيه الحاجة اللي خايف منها في المستقبل؟",
+   o:["إني أفقد حاجة بحبها","إني مش ألاقي اللي بتمناه","المسؤولية","إني أكون لوحدي"]},
+  /* ---------- جرأة محترمة ---------- */
+  {c:"bold",k:"self",t:"لو قلت لشريكك حاجة عايز تعملها معاه، هتقول إيه؟",
+   o:["خروجة مفاجأة","قعدة رومانسية في البيت","مشوار طويل بالعربية","نعمل حاجة جديدة ماعملنهاش قبل كده"]},
+  {c:"bold",k:"self",t:"إيه أكتر حاجة بتخجلك لما شريكك يعملها؟",
+   o:["إنه يبصلّي كتير","إنه يمسك إيدي قدام الناس","إنه يقول كلام حلو فجأة","إنه يفتكرني بتفاصيل صغيرة"]},
+  {c:"bold",k:"self",t:"أكتر حاجة بتحب تسمعها من شريكك؟",
+   o:["إني وحشتك","إني بحبك","إنت أول واحد في بالي","إنت أأمن حاجة عندي"]},
+  {c:"bold",k:"self",t:"لو شريكك طلب منك تعمل حاجة كلكس، هتوافق؟",
+   o:["لو في حدود عاديتي، أه","محتاج أفكر الأول","بكسف أكتر","بسأله إيه اللي جرّبها قبل كده"]},
+  {c:"bold",k:"self",t:"إيه أحلى كومبليمنت سمعته في حياتك؟",
+   o:["إنك حنين","إنك مضحك","إنك بتفهمني من غير كلام","إنك بتطمن اللي حواليك"]}
+];
+
+/* عبارات تحفيزية بين الأسئلة والجولات */
+const CHEERS=[
+  "قربت تخلص — الجولة اللي جاية أحلى.",
+  "لو سؤال ضايقك، قوله لشريكك بعدين. الكلام بيحل حاجات كتير.",
+  "مفيش إجابة غلط، إحنا بنعرف بعض مش بنمتحن بعض.",
+  "افتكر إنه مش لازم تتفقوا في كل حاجة — الاختلاف مش مشكلة.",
+  "قبل ما تكمل، بص لشريكك وابتسم. سهلة وبتروق اليوم.",
+  "الجولة دي بتفتح كلام، فاستغلوها.",
+  "خدوا نفس عميق، وخليكم صريحين براحة.",
+  "أي حاجة حسيتها مهمة، متسيبها في دماغك.",
+  "لو شريكك قال حاجة عجبتك، قوله.",
+  "إنتوا هنا عشان تقربوا مش عشان تكسبوا.",
+  "الكلام الحلو مش بيتقال كتير — دلوقتي فرصة.",
+  "خليكم لطفاء مع بعض، حتى لو الإجابة مختلفة."
+];
+function cheerFor(i){ return CHEERS[i % CHEERS.length]; }
+
+/* اختيار أسئلة الجولة بشكل ثابت للطرفين (نفس الكود = نفس الأسئلة) */
+function hashSeed(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function rng(seed){ let x=seed||1; return ()=>{ x^=x<<13; x>>>=0; x^=x>>17; x^=x<<5; x>>>=0; return x/4294967296; }; }
+function pickRound(seedStr, perSection){
+  const rand=rng(hashSeed(seedStr||"kblz"));
+  const out=[];
+  SECTIONS.forEach(sec=>{
+    const pool=QUESTIONS.filter(q=>q.c===sec.id).slice();
+    for(let i=pool.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+    pool.slice(0, perSection||2).forEach(q=>out.push(q));
+  });
+  return out;
+}
 
 const LIKELY=[
   "مين الأكثر احتمالاً إنه ينسى مواعيده؟",
@@ -368,7 +500,7 @@ const LIKELY=[
 ];
 
 /* ================================ أدوات ================================ */
-const SCREENS=["home","mode","lobby","join","quiz","wait","games","likely","lie","num","result"];
+const SCREENS=["home","mode","lobby","join","quiz","wait","games","likely","lie","num","duel","abc","result"];
 function currentScreen(){ return SCREENS.find(s=>$("#s-"+s) && $("#s-"+s).classList.contains("on")) || "home"; }
 function show(n){ SCREENS.forEach(s=>$("#s-"+s).classList.toggle("on",s===n)); window.scrollTo({top:0,behavior:"smooth"});
   const nb=$("#navbtn"); if(nb) nb.hidden = (n==="home");
@@ -381,6 +513,7 @@ function confetti(){ const box=$("#confetti"); box.innerHTML="";
     p.style.background=c[i%c.length]; p.style.animationDuration=(1.7+Math.random()*1.7)+"s";
     p.style.animationDelay=(Math.random()*.5)+"s"; box.appendChild(p); }
   setTimeout(()=>box.innerHTML="",4200); }
+function randId(){ return Math.random().toString(36).slice(2,10); }
 function roomCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let o="";
   for(let i=0;i<5;i++) o+=a[Math.floor(Math.random()*a.length)]; return o; }
 function normAns(v){ return String(v==null?"":v).trim().replace(/\s+/g," "); }
@@ -389,7 +522,7 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;",
 
 /* ================================ الحالة ================================ */
 const S={ mode:null, role:null, room:null, me:"", partner:"شريكك",
-  quiz:[], partnerQuiz:null, idx:0, turn:1, p1:[], p2:[],
+  quiz:[], partnerQuiz:null, idx:0, turn:1, p1:[], p2:[], qs:[], seed:null,
   likely:[], partnerLikely:null, lkIdx:0, lkTurn:1, lk1:[], lk2:[],
   lie:{mine:null, theirs:null}, num:{mine:null, theirs:null, guess:null, theirGuess:null, sent:false},
   gameScore:{likely:0,lie:0,num:0}, client:null, topic:null };
@@ -399,7 +532,7 @@ const myRoleForQuiz = ()=> isLocal() ? (S.turn===1?"host":"guest") : S.role;
 
 /* ================================ الأسئلة ================================ */
 function qFor(i, role){
-  const q=QUESTIONS[i];
+  const q=S.qs[i];
   if(q.k==="self") return {text:q.t, opts:q.o, kind:"سؤال عام"};
   if(q.k==="scene"){
     const asking = role==="host";
@@ -410,9 +543,11 @@ function qFor(i, role){
 }
 function renderQuiz(){
   const role=myRoleForQuiz(), q=qFor(S.idx, role);
-  $("#q-kind").textContent=q.kind;
+  const sec=SECTIONS.find(x=>x.id===S.qs[S.idx].c);
+  $("#q-kind").textContent=(sec?sec.name+" · ":"")+q.kind;
+  const ch=$("#q-cheer"); if(ch) ch.textContent=cheerFor(S.idx);
   $("#q-text").textContent=q.text;
-  $("#quiz-count").textContent=(S.idx+1)+" / "+QUESTIONS.length;
+  $("#quiz-count").textContent=(S.idx+1)+" / "+S.qs.length;
   const box=$("#q-opts"); box.innerHTML="";
   q.opts.forEach((label,i)=>{
     const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=label;
@@ -432,9 +567,9 @@ function renderQuiz(){
       setTimeout(()=>pickQuiz(v),170);
     };
   }
-  $("#bar").style.width=(S.idx/QUESTIONS.length*100)+"%";
+  $("#bar").style.width=(S.idx/S.qs.length*100)+"%";
   const d=$("#dots"); d.innerHTML="";
-  for(let i=0;i<QUESTIONS.length;i++){ const e=document.createElement("i"); if(i<S.idx) e.className="on"; d.appendChild(e); }
+  for(let i=0;i<S.qs.length;i++){ const e=document.createElement("i"); if(i<S.idx) e.className="on"; d.appendChild(e); }
   $("#quiz-who").textContent = isLocal()
     ? (S.turn===1?"دورك انت":"دور شريكك")
     : (S.role==="host" ? "انت "+S.me : "انت "+S.me);
@@ -442,7 +577,7 @@ function renderQuiz(){
 function pickQuiz(i){
   if(isLocal()){ (S.turn===1?S.p1:S.p2)[S.idx]=i; } else { S.quiz[S.idx]=i; }
   S.idx++;
-  if(S.idx<QUESTIONS.length) return renderQuiz();
+  if(S.idx<S.qs.length) return renderQuiz();
   if(isLocal()){
     if(S.turn===1){
       S.turn=2; S.idx=0;
@@ -590,13 +725,152 @@ function checkNumResult(){
   $("#num-detail").textContent = "دلوقتي بس: رقمك كان "+S.num.mine+" ورقمه "+S.num.theirs;
 }
 
+/* ================================ لو خيروك / كوبين ================================ */
+const DUEL=[
+  {a:"خروجة مفاجأة", b:"قعدة هادية في البيت"},
+  {a:"تليفون كل يوم", b:"مقابلة مرة في الأسبوع"},
+  {a:"سفرة قصيرة مع بعض", b:"هدية غالية"},
+  {a:"شريك بيحب الكلام", b:"شريك بيسمع أكتر"},
+  {a:"تعرف كل حاجة عن يومه", b:"تسيبله مساحته"},
+  {a:"تصالح بسرعة", b:"تاخد وقتك وتفكر"},
+  {a:"مفاجأة في عيد ميلادك", b:"مفاجأة في يوم عادي"},
+  {a:"شريك بيطبخ", b:"شريك بيرتب البيت"}
+];
+const CUP=[
+  "بيرد على الرسايل بعد ساعات",
+  "بيحكي كل حاجة لأصحابه",
+  "بيغار من غير سبب",
+  "بيفتكر التفاصيل الصغيرة",
+  "بيزعل ويسكت من غير ما يقول",
+  "بيشجعك في أي حاجة بتبدأها",
+  "بيتأخر على كل ميعاد",
+  "بيقول كلام حلو قدام الناس"
+];
+const ABC=[
+  {l:"ب", c:"حاجة في البيت"},
+  {l:"م", c:"أكلة بتحبها"},
+  {l:"ش", c:"حاجة في الشارع"},
+  {l:"ح", c:"صفة في شريكك"},
+  {l:"ن", c:"حاجة في السما"},
+  {l:"ك", c:"حاجة بتعملها كل يوم"}
+];
+function duelItems(kind){ return kind==="cup"?CUP.map(x=>({q:x, a:"توكسيك", b:"نورمال"})):DUEL.map(x=>({q:x.a+" ولا "+x.b+"؟", a:x.a, b:x.b})); }
+
+function openDuel(kind){
+  S.duel={kind:kind, idx:0, mine:[], theirs:null, turn:1, p1:[], p2:[]};
+  $("#duel-title").textContent = kind==="cup" ? "كوبين: توكسيك ولا نورمال" : "لو خيروك";
+  $("#duel-guide").textContent = kind==="cup"
+    ? "اقرا التصرف وقول: ده توكسيك ولا نورمال؟ مفيش إجابة صح، بس قول رأيك بصراحة."
+    : "اختار بسرعة من غير تفكير كتير — إحنا بنشوف مين شبه مين.";
+  show("duel"); renderDuel();
+}
+function renderDuel(){
+  const items=duelItems(S.duel.kind);
+  const it=items[S.duel.idx];
+  $("#duel-count").textContent=(S.duel.idx+1)+" / "+items.length;
+  $("#duel-bar").style.width=(S.duel.idx/items.length*100)+"%";
+  $("#duel-q").textContent=it.q;
+  const box=$("#duel-opts"); box.innerHTML="";
+  [it.a,it.b].forEach((label,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=label;
+    b.onclick=()=>{ box.querySelectorAll(".opt").forEach(c=>c.classList.remove("sel")); b.classList.add("sel");
+      setTimeout(()=>pickDuel(i),160); };
+    box.appendChild(b);
+  });
+}
+function pickDuel(i){
+  if(isLocal()){
+    (S.duel.turn===1?S.duel.p1:S.duel.p2)[S.duel.idx]=i;
+    S.duel.idx++;
+    if(S.duel.idx<duelItems(S.duel.kind).length) return renderDuel();
+    if(S.duel.turn===1){
+      S.duel.turn=2; S.duel.idx=0;
+      $("#wait-title").textContent="ادي الموبايل لشريكك";
+      $("#wait-sub").textContent="نفس الاختيارات، جاوب انت كمان";
+      $("#wait-slot").innerHTML='<button class="btn" id="duel2go">أنا جاهز</button>';
+      $("#duel2go").onclick=()=>{ $("#wait-slot").innerHTML=""; show("duel"); renderDuel(); };
+      show("wait"); return;
+    }
+    return finishDuel(S.duel.p1,S.duel.p2);
+  }
+  S.duel.mine[S.duel.idx]=i;
+  publish({t:"duel", g:S.duel.kind, a:S.duel.mine, n:S.me});
+  S.duel.idx++;
+  if(S.duel.idx<duelItems(S.duel.kind).length) return renderDuel();
+  if(S.duel.theirs) return finishDuel(S.duel.mine,S.duel.theirs);
+  $("#wait-title").textContent="خلصت اختياراتك";
+  $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…";
+  show("wait");
+}
+function finishDuel(a,b){
+  let same=0; const n=duelItems(S.duel.kind).length;
+  for(let i=0;i<n;i++) if(a[i]===b[i]) same++;
+  if(S.duel.kind==="cup") S.gameScore.cup=same; else S.gameScore.duel=same;
+  toast("اتفقوا في "+same+" من "+n);
+  show("games");
+}
+
+/* ================================ تحدي الحروف ================================ */
+function openAbc(){
+  S.abc={idx:0, mine:[], theirs:[], turn:1, p1:[], p2:[]};
+  $("#abc-play").style.display="block"; $("#abc-reveal").style.display="none";
+  $("#abc-note").textContent="";
+  show("abc"); renderAbc();
+}
+function renderAbc(){
+  const it=ABC[S.abc.idx];
+  $("#abc-count").textContent=(S.abc.idx+1)+" / "+ABC.length;
+  $("#abc-bar").style.width=(S.abc.idx/ABC.length*100)+"%";
+  $("#abc-letter").textContent="حرف "+it.l;
+  $("#abc-cat").textContent=it.c+" — تبدأ بحرف «"+it.l+"»";
+  $("#abc-input").value="";
+}
+function sendAbc(){
+  const v=normAns($("#abc-input").value);
+  if(!v){ toast("اكتب حاجة الأول"); return; }
+  if(isLocal()){
+    (S.abc.turn===1?S.abc.p1:S.abc.p2)[S.abc.idx]=v;
+  } else {
+    S.abc.mine[S.abc.idx]=v;
+    publish({t:"abc", i:S.abc.idx, v:v, n:S.me});
+  }
+  S.abc.idx++;
+  if(S.abc.idx<ABC.length) return renderAbc();
+  if(isLocal()){
+    if(S.abc.turn===1){
+      S.abc.turn=2; S.abc.idx=0;
+      $("#wait-title").textContent="ادي الموبايل لشريكك";
+      $("#wait-sub").textContent="نفس الحروف، اكتب اللي تيجي في دماغك";
+      $("#wait-slot").innerHTML='<button class="btn" id="abc2go">أنا جاهز</button>';
+      $("#abc2go").onclick=()=>{ $("#wait-slot").innerHTML=""; show("abc"); renderAbc(); };
+      show("wait"); return;
+    }
+    return showAbcReveal(S.abc.p1,S.abc.p2);
+  }
+  if(S.abc.theirs.length>=ABC.length) return showAbcReveal(S.abc.mine,S.abc.theirs);
+  $("#wait-title").textContent="خلصت حروفك";
+  $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…";
+  show("wait");
+}
+function showAbcReveal(mine,theirs){
+  $("#abc-play").style.display="none"; $("#abc-reveal").style.display="block";
+  const box=$("#abc-list"); box.innerHTML="";
+  ABC.forEach((it,i)=>{
+    const d=document.createElement("div"); d.className="diff";
+    d.innerHTML="<b>حرف "+esc(it.l)+" — "+esc(it.c)+"</b><span>أنا: "+esc(mine[i]||"—")+" · مقابل · "+esc(theirs[i]||"—")+"</span>";
+    box.appendChild(d);
+  });
+  $("#abc-note").textContent="مفيش صح وغلط هنا — المهم الكلام اللي طلع.";
+  show("abc");
+}
+
 /* ================================ النتيجة ================================ */
 function scoreQuiz(a,b){
   let same=0; const diffs=[];
-  for(let i=0;i<QUESTIONS.length;i++){
-    if(normAns(a[i])===normAns(b[i])) same++; else diffs.push({i,q:QUESTIONS[i],mine:a[i],theirs:b[i]});
+  for(let i=0;i<S.qs.length;i++){
+    if(normAns(a[i])===normAns(b[i])) same++; else diffs.push({i,q:S.qs[i],mine:a[i],theirs:b[i]});
   }
-  return {pct:Math.round(same/QUESTIONS.length*100), diffs};
+  return {pct:Math.round(same/S.qs.length*100), diffs};
 }
 function showResult(){
   const a = isLocal()? S.p1 : S.quiz;
@@ -606,7 +880,7 @@ function showResult(){
   $("#score").innerHTML=pct+"<small>%</small>";
   $("#verdict").textContent = pct>=85?"إنتوا شبه بعض أوي 😍":pct>=65?"متوافقين بشكل حلو 💜":
     pct>=45?"فيه اختلافات حلوة تفاجئكم 🙂":"إنتوا مختلفين… وده مش وحش 😅";
-  $("#score-note").textContent="اتفقوا في "+(QUESTIONS.length-diffs.length)+" من "+QUESTIONS.length+" سؤال";
+  $("#score-note").textContent="اتفقوا في "+(S.qs.length-diffs.length)+" من "+S.qs.length+" سؤال";
   const box=$("#diffs"); box.innerHTML="";
   if(!diffs.length) box.innerHTML='<div class="diff">مفيش اختلاف واحد. جاوبتوا نفس الإجابات كلها 🤯</div>';
   diffs.forEach(d=>{
@@ -619,7 +893,10 @@ function showResult(){
   $("#game-summary").innerHTML =
     "مين الأكثر احتمالاً: اتفقتوا في <b>"+g.likely+"</b> من "+LIKELY.length+"<br>"+
     "حقيقتان وكذبة: "+(g.lie?"لقى الكذبة 🎯":"مالقاهاش")+"<br>"+
-    "خمّن الرقم: "+g.num+" إجابة صح";
+    "خمّن الرقم: "+g.num+" إجابة صح<br>"+
+    "لو خيروك: اتفقتوا في <b>"+(g.duel||0)+"</b> من "+DUEL.length+"<br>"+
+    "كوبين: اتفقتوا في <b>"+(g.cup||0)+"</b> من "+CUP.length+"<br>"+
+    "تحدي الحروف: "+(S.abc && S.abc.mine && S.abc.mine.length?"خلصتوه 👏":"لسه");
   show("result");
   if(pct>=65) confetti();
 }
@@ -671,20 +948,21 @@ function onMsg(payload){
   if(m.id){ if(NET.seen.has(m.id)) return; NET.seen.add(m.id); if(NET.seen.size>200) NET.seen=new Set([...NET.seen].slice(-100)); }
   if(m.t!=="hb") NET.lastHeard=Date.now();
   if(m.t==="join"&&S.role==="host"&&S.topic){
-    S.partner=m.n||"شريكك"; publish({t:"here",n:S.me});
+    S.partner=m.n||"شريكك"; publish({t:"here",n:S.me,s:S.seed});
     $("#lobby-state").textContent="شريكك دخل: "+S.partner; $("#lobby-state").classList.remove("wait");
     setTimeout(()=>{ S.idx=0; show("quiz"); renderQuiz(); },700);
   }
   if(m.t==="here"&&S.role==="guest"&&S.topic){
     S.joined=true; S.partner=m.n||"شريكك";
+    if(m.s && m.s!==S.seed){ S.seed=m.s; S.qs=pickRound(S.room+"-"+S.seed,2); }
     netbar(null);
     S.idx=0; show("quiz"); renderQuiz();
   }
   if(m.t==="quiz"){
     const arr=Array.isArray(m.a)?m.a:[];
-    if(arr.length!==QUESTIONS.length) return;
+    if(arr.length!==S.qs.length) return;
     S.partnerQuiz=arr; S.partnerName=m.n||S.partner;
-    if(S.quiz.length===QUESTIONS.length) startGames();
+    if(S.quiz.length===S.qs.length) startGames();
   }
   if(m.t==="likely"){
     const arr=Array.isArray(m.a)?m.a:[];
@@ -696,6 +974,33 @@ function onMsg(payload){
   if(m.t==="lieguess"){ if(S.lie.mine){ S.lie.mine.guess=m.v; S.lie.theirs={t:S.lie.mine.t,lie:S.lie.mine.lie,guess:m.v}; showLieResult(); } }
   if(m.t==="num"){ S.num.theirs=m.v; renderNum(); }
   if(m.t==="numguess"){ S.num.theirGuess=m.v; checkNumResult(); }
+  if(m.t==="duel"){
+    if(!S.duel) S.duel={kind:m.g, idx:0, mine:[], theirs:null, turn:1, p1:[], p2:[]};
+    if(S.duel.kind!==m.g) return;
+    S.duel.theirs=Array.isArray(m.a)?m.a:[];
+    if(S.duel.mine.length>=duelItems(S.duel.kind).length) finishDuel(S.duel.mine,S.duel.theirs);
+  }
+  if(m.t==="abc"){
+    if(!S.abc) S.abc={idx:0, mine:[], theirs:[], turn:1, p1:[], p2:[]};
+    S.abc.theirs[m.i]=m.v;
+    if(S.abc.mine.length>=ABC.length && S.abc.theirs.length>=ABC.length) showAbcReveal(S.abc.mine,S.abc.theirs);
+  }
+  if(m.t==="againreq"&&S.role==="host"&&S.topic){
+    S.seed=randId(); S.qs=pickRound(S.room+"-"+S.seed,2);
+    S.quiz=[]; S.partnerQuiz=null; S.idx=0; S.p1=[]; S.p2=[]; S.turn=1;
+    S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lk1=[]; S.lk2=[];
+  S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
+    S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0};
+    publish({t:"again", s:S.seed}); show("quiz"); renderQuiz();
+  }
+  if(m.t==="again"&&S.role==="guest"){
+    if(m.s){ S.seed=m.s; S.qs=pickRound(S.room+"-"+S.seed,2); }
+    S.quiz=[]; S.partnerQuiz=null; S.idx=0; S.p1=[]; S.p2=[]; S.turn=1;
+    S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lk1=[]; S.lk2=[];
+    S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
+    S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0};
+    show("quiz"); renderQuiz();
+  }
   if(m.t==="bye"){
     toast((m.n||S.partner)+" خرج من الجولة");
     netbar("شريكك خرج من الجولة — اعملوا غرفة جديدة لو عايزين تكملوا", false);
@@ -712,7 +1017,7 @@ function publish(o){
 
 function announce(){
   if(!S.topic) return;
-  if(S.role==="host") publish({t:"here", n:S.me});
+  if(S.role==="host") publish({t:"here", n:S.me, s:S.seed});
   else if(S.role==="guest" && !S.joined) publish({t:"join", n:S.me});
 }
 
@@ -776,6 +1081,7 @@ async function host(){
   S.mode="online"; S.role="host"; S.joined=false;
   S.me=($("#my-name").value||"").trim()||"الشريك";
   S.room=roomCode(); S.topic="kblz/v2/"+S.room;
+  S.seed=randId(); S.qs=pickRound(S.room+"-"+S.seed,2);
   $("#room-code").textContent=S.room; show("lobby");
   $("#lobby-state").textContent="بنوصل بالسيرفر…"; $("#lobby-state").classList.remove("wait");
   const ok=await ensureNet();
@@ -791,6 +1097,7 @@ async function joinRoom(){
   const c=($("#join-code").value||"").trim().toUpperCase();
   if(c.length<4){ toast("الكود ناقص"); return; }
   S.room=c; S.topic="kblz/v2/"+c;
+  S.seed=null; S.qs=pickRound(c+"-pending",2);
   $("#wait-title").textContent="بندخل الغرفة…"; $("#wait-sub").textContent="لحظة واحدة"; show("wait");
   const ok=await ensureNet();
   startHeartbeat();
@@ -811,16 +1118,17 @@ async function joinRoom(){
 
 /* ================================ الانتقالات ================================ */
 function startGames(){
-  if(!isLocal() && (!S.partnerQuiz || S.partnerQuiz.length!==QUESTIONS.length)) return;
-  S.gameScore={likely:0,lie:0,num:0};
+  if(!isLocal() && (!S.partnerQuiz || S.partnerQuiz.length!==S.qs.length)) return;
+  S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0};
   show("games");
 }
 $("#go-online").onclick=()=>show("mode");
 $("#go-local").onclick=()=>{
   S.mode="local"; S.turn=1; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null;
+  S.seed=null; S.qs=pickRound("local-"+Date.now(),2);
   S.lkTurn=1; S.lkIdx=0; S.lk1=[]; S.lk2=[]; S.partnerLikely=null;
   S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
-  S.gameScore={likely:0,lie:0,num:0}; liePick=-1;
+  S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0}; S.duel=null; S.abc=null; liePick=-1;
   show("quiz"); renderQuiz();
 };
 $("#do-host").onclick=host;
@@ -850,6 +1158,21 @@ $("#g-num").onclick=()=>{
   show("num"); startNum();
 };
 $("#lie-back").onclick=()=>show("games");
+$("#g-duel").onclick=()=>{
+  if(!isLocal() && !S.partnerQuiz){ toast("لسه مستنيين شريكك يخلص الأسئلة"); return; }
+  openDuel("duel");
+};
+$("#g-cup").onclick=()=>{
+  if(!isLocal() && !S.partnerQuiz){ toast("لسه مستنيين شريكك يخلص الأسئلة"); return; }
+  openDuel("cup");
+};
+$("#g-abc").onclick=()=>{
+  if(!isLocal() && !S.partnerQuiz){ toast("لسه مستنيين شريكك يخلص الأسئلة"); return; }
+  openAbc();
+};
+$("#duel-back").onclick=()=>show("games");
+$("#abc-send").onclick=sendAbc;
+$("#abc-back").onclick=()=>show("games");
 $("#num-back").onclick=()=>show("games");
 $("#to-result").onclick=()=>{
   if(isLocal() && S.p1.length && S.p2.length) return showResult();
@@ -860,9 +1183,11 @@ $("#again").onclick=()=>{
   S.quiz=[]; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null; S.turn=1; S.joined=false;
   S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lkTurn=1; S.lk1=[]; S.lk2=[];
   S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
-  S.gameScore={likely:0,lie:0,num:0}; liePick=-1;
-  if(isLocal()){ show("quiz"); renderQuiz(); }
-  else { announce(); S.idx=0; show("quiz"); renderQuiz(); }
+  S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0}; S.duel=null; S.abc=null; liePick=-1;
+  if(isLocal()){ S.qs=pickRound("local-"+Date.now(),2); S.idx=0; show("quiz"); renderQuiz(); }
+  else if(S.role==="host"){ S.seed=randId(); S.qs=pickRound(S.room+"-"+S.seed,2);
+    publish({t:"again", s:S.seed}); S.idx=0; show("quiz"); renderQuiz(); }
+  else { publish({t:"againreq"}); toast("مستنيين "+S.partner+" يبدأ الجولة الجديدة"); }
 };
 $("#to-home").onclick=()=>{ dropNet(); S.topic=null; show("home"); };
 
@@ -873,7 +1198,7 @@ function resetRound(){
   S.quiz=[]; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null; S.turn=1; S.joined=false;
   S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lkTurn=1; S.lk1=[]; S.lk2=[];
   S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null,sent:false};
-  S.gameScore={likely:0,lie:0,num:0}; liePick=-1;
+  S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0}; S.duel=null; S.abc=null; liePick=-1;
 }
 function leaveRound(clear){
   const wasOnline = S.mode==="online" && S.topic;
