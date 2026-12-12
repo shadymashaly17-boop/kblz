@@ -252,6 +252,7 @@
   .sheet-in{width:100%;max-width:420px;background:linear-gradient(180deg,var(--card),var(--card2));
     border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
   .sheet-in .title{font-size:15px;color:var(--muted);text-align:center;margin-bottom:2px}
+  #resume-online{margin-bottom:9px} #netbar:not(:has(button)){padding:5px 10px;font-size:12px}
   .net-actions{display:flex;flex-wrap:wrap;gap:6px}.netbar:has(#net-continue){flex-wrap:wrap}
   .netbar button{background:#ff5c8a;border:0;color:#fff;font:inherit;font-weight:800;font-size:13px;padding:7px 12px;border-radius:11px;white-space:nowrap;flex:0 0 auto}
   .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
@@ -369,6 +370,7 @@
 
   <div class="player-strip" id="player-strip" hidden><bdi id="player-one"></bdi><span aria-hidden="true" id="player-heart">♥</span><bdi id="player-two"></bdi></div>
   <section class="screen on" id="s-home">
+    <button class="btn ghost small" id="resume-online" type="button" hidden>كمّل الجولة المحفوظة</button>
     <div class="card hero"><div class="hero-copy"><p class="kicker">لعبة للاتنين</p><h1>عارفين بعض<br>قد إيه؟</h1><p class="home-count">٣٥ سؤال في ٧ أقسام · ٦ ألعاب</p></div><svg class="hero-art" viewBox="0 0 180 170" aria-hidden="true" focusable="false"><defs><linearGradient id="heart-satin" x1="0" x2="1" y2="1"><stop stop-color="#fff0d2"/><stop offset=".46" stop-color="#f6a8c9"/><stop offset="1" stop-color="#a591ff"/></linearGradient><linearGradient id="heart-glass"><stop stop-color="#ffb5d270"/><stop offset="1" stop-color="#b5afff20"/></linearGradient></defs><circle cx="94" cy="85" r="66" fill="none" stroke="#f4d7ef" opacity=".23"/><circle cx="94" cy="85" r="55" fill="none" stroke="#f4d7ef" stroke-dasharray="3 5" opacity=".37"/><ellipse cx="94" cy="86" rx="82" ry="49" fill="none" stroke="#ffe0e8" opacity=".45" transform="rotate(-28 94 86)"/><path d="M96 124 45 78C20 47 60 19 83 49l10 12 10-13c26-31 65-2 38 30z" fill="url(#heart-glass)" stroke="#ffe5f5" stroke-width="2" opacity=".81" transform="rotate(-15 94 75)"/><path d="M93 132 49 90C30 67 62 43 81 64l12 14 12-14c19-21 51 2 32 26z" fill="url(#heart-satin)" stroke="#fff1f7" stroke-width="2"/><path d="m150 37 4 9 9 4-9 4-4 9-4-9-9-4 9-4zm-114 73 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe8c9"/><circle cx="137" cy="130" r="3" fill="#c0ffef"/><circle cx="53" cy="32" r="2.5" fill="#ffd5ed"/></svg></div>
     <div class="guide home-guide">اختاروا تبدأوا أونلاين بكود أو على موبايل واحد. كل جولة فيها ١٤ سؤال، وفي الآخر هتشوفوا نسبة توافقكم.</div>
     <div class="mode-grid">
@@ -398,7 +400,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٢٣ · آخر تحديث: <time datetime="2026-12-12">١٢ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٢٤ · آخر تحديث: <time datetime="2026-12-12">١٢ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -601,6 +603,7 @@
       <div id="game-summary" class="hint" style="text-align:right"></div>
     </div>
     <div class="stack">
+      <button class="btn ghost small" id="recovered-games" type="button" hidden>روح للألعاب</button>
       <button class="btn" id="again">جولة تانية</button>
       <button class="btn ghost small" id="to-home">البداية</button>
     </div>
@@ -757,6 +760,7 @@ function show(n){
   if(n!=="result"){cancelAnimationFrame(revealFrame); $("#confetti").replaceChildren();}
   stopResend(); SCREENS.forEach(s=>$("#s-"+s).classList.toggle("on",s===n)); window.scrollTo({top:0,behavior:"auto"});
   syncPlayerStrip(n);
+  if(n==="home")refreshResumeButton();
   const nb=$("#navbtn"); if(nb) nb.hidden = (n==="home");
   const sh=$("#navsheet"); if(sh) sh.hidden=true; }
 function toast(t){ const w=$("#toast"); $("#toast-text").textContent=t; w.classList.add("show");
@@ -861,6 +865,7 @@ function pickQuiz(i){
   if(S.idx>=S.qs.length) return;
   if(isLocal()){ (S.turn===1?S.p1:S.p2)[S.idx]=i; } else { S.quiz[S.idx]=i; }
   S.idx++;
+  if(!isLocal())saveOnlineRound();
   if(S.idx<S.qs.length) return renderQuiz();
   if(isLocal()){
     if(S.turn===1){
@@ -876,7 +881,7 @@ function pickQuiz(i){
     }
     return;
   }
-  if(S.partnerQuiz){ startGames(); }
+  if(S.partnerQuiz){ finishOnlineQuiz(); }
   else { $("#wait-title").textContent=player(1)+" خلّص الأسئلة";
     $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…"; $("#wait-slot").replaceChildren(); show("wait"); }
   syncQuiz(); updateNetState();
@@ -1193,6 +1198,7 @@ function showResult(){
     "لو خيروك: اتفقتوا في <b>"+(g.duel||0)+"</b> من "+DUEL.length+"<br>"+
     "كوبين: اتفقتوا في <b>"+(g.cup||0)+"</b> من "+CUP.length+"<br>"+
     "تحدي الحروف: "+((S.abc && (abcCount(S.abc.mine)>=ABC.length || abcCount(S.abc.p1)>=ABC.length))?"خلصتوه 👏":"لسه");
+  $("#recovered-games").hidden=isLocal()||!NET.delayed;
   show("result");
   playScore(pct);
 }
@@ -1218,9 +1224,10 @@ function playScore(pct){
 
 /* ================================ أونلاين ================================ */
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
-const NET={clients:[], seen:new Set(), lastHeard:0, hb:null, started:false, peer:null, quizAck:false, closed:false, round:0, prior:null};
+const NET={clients:[], seen:new Set(), lastHeard:0, hb:null, started:false, peer:null, quizAck:false, closed:false, round:0, prior:null, delayed:false, storageOK:true, resumeOffer:null};
 // كل تابة ليها رقم خاص بيها — أي رسالة جاية برقمي أنا بتتجاهل (البوكر بيرجّع الرسايل لنفس اللاعب)
-const MY_ID="p"+Math.random().toString(16).slice(2,10);
+let MY_ID=freshPlayerId();
+function freshPlayerId(){return "p"+Array.from(crypto.getRandomValues(new Uint32Array(2)),n=>n.toString(16)).join("");}
 
 function isOnline(){ return NET.clients.some(c=>c.connected&&c.kblzSubscribed); }
 
@@ -1241,8 +1248,11 @@ function updateNetState(){
   const on=isOnline();
   if(S.joined){
     if(NET.closed) netbar("الطرف التاني خرج. إجاباتك لسه موجودة.",false,true);
-    else if(!on) netbar("الاتصال قطع. إجاباتك لسه موجودة وبنحاول نرجّع الاتصال.",true,true);
-    else if(Date.now()-NET.lastHeard>14000) netbar("الطرف التاني مش بيرد. إجاباتك لسه موجودة.",true,true);
+    else if(!on||navigator.onLine===false){
+      NET.delayed=true;
+      netbar(NET.storageOK?"من غير نت دلوقتي. كمّل، وإجاباتك هتتبعت لما النت يرجع.":"من غير نت. كمّل، وسيب الصفحة مفتوحة عشان إجاباتك تفضل موجودة.",false,false);
+    }
+    else if(Date.now()-NET.lastHeard>14000){NET.delayed=true;netbar("لسه مستنيين اتصال الطرف التاني. إجاباتك موجودة.",true,true);}
     else netbar(null);
     return;
   }
@@ -1275,7 +1285,7 @@ function onMsg(payload){
     const first=!S.joined; NET.peer=m.from; NET.lastHeard=Date.now();
     S.partner=nameText(m.n)||"شريكك"; S.partnerKnown=!!nameText(m.n);
     publish({t:"here",to:NET.peer,n:S.me,s:S.seed,r:NET.round});
-    if(first){S.joined=true;S.idx=0;show("quiz");renderQuiz();}
+    if(first){S.joined=true;S.idx=0;NET.storageOK=true;saveOnlineRound();show("quiz");renderQuiz();}
     updateNetState();return;
   }
   if(m.t==="here"&&S.role==="guest"&&S.topic){
@@ -1283,11 +1293,11 @@ function onMsg(payload){
     NET.peer=m.from; NET.lastHeard=Date.now(); NET.round=m.r; S.joined=true;
     S.partner=nameText(m.n)||"شريكك"; S.partnerKnown=!!nameText(m.n);
     S.seed=m.s;S.qs=pickRound(S.room+"-"+S.seed,2); S.idx=0;
-    show("quiz");renderQuiz();announce();updateNetState();return;
+    NET.storageOK=true;saveOnlineRound();show("quiz");renderQuiz();announce();updateNetState();return;
   }
   if(!S.joined||m.from!==NET.peer)return;
   NET.lastHeard=Date.now();
-  if(m.t==="bye"){NET.closed=true;updateNetState();return;}
+  if(m.t==="bye"){NET.closed=true;saveOnlineRound();updateNetState();return;}
   if(m.t==="presence"){
     if(S.role==="host"&&NET.prior&&m.s===NET.prior)sendNextRound();
     updateNetState();return;
@@ -1301,7 +1311,7 @@ function onMsg(payload){
   if(m.s!==S.seed||m.r!==NET.round)return;
   updateNetState();
   if(m.t==="againreq"&&S.role==="host"&&currentScreen()==="result"){newOnlineRound();return;}
-  if(m.t==="ackquiz"){NET.quizAck=true;return;}
+  if(m.t==="ackquiz"){NET.quizAck=true;saveOnlineRound();return;}
   if(m.t==="sync"&&S.topic){
     if(m.want==="quiz" && S.quiz.length===S.qs.length) publish({t:"quiz",a:S.quiz,n:S.me});
     if(m.want==="duel" && S.duel && S.duel.mine && S.duel.mine.length) publish({t:"duel", g:S.duel.kind, a:S.duel.mine, n:S.me});
@@ -1311,9 +1321,9 @@ function onMsg(payload){
     const arr=Array.isArray(m.a)?m.a:[];
     if(arr.length!==S.qs.length||abcCount(arr)!==S.qs.length)return;
     const first=!S.partnerQuiz;
-    if(first){S.partnerQuiz=arr.slice();S.partnerName=S.partner;}
+    if(first){S.partnerQuiz=arr.slice();S.partnerName=S.partner;saveOnlineRound();}
     publish({t:"ackquiz"});
-    if(first&&S.quiz.length===S.qs.length&&currentScreen()==="wait")startGames();
+    if(first&&S.quiz.length===S.qs.length&&currentScreen()==="wait")finishOnlineQuiz();
   }
   if(m.t==="likely"){
     const arr=Array.isArray(m.a)?m.a:[];
@@ -1342,7 +1352,7 @@ function onMsg(payload){
 
 function setupOnlineRound(seed){
   resetRound();S.joined=true;S.seed=seed;S.qs=pickRound(S.room+"-"+seed,2);
-  NET.quizAck=false;show("quiz");renderQuiz();
+  NET.quizAck=false;NET.delayed=false;saveOnlineRound();show("quiz");renderQuiz();
 }
 function sendNextRound(){ publish({t:"again",s:S.seed,r:NET.round,prev:NET.prior}); }
 function newOnlineRound(){ NET.prior=S.seed;NET.round++;setupOnlineRound(randId());sendNextRound(); }
@@ -1351,11 +1361,61 @@ function syncQuiz(){
   if(!NET.quizAck)publish({t:"quiz",a:S.quiz,n:S.me});
   if(!S.partnerQuiz)publish({t:"sync",want:"quiz"});
 }
+function finishOnlineQuiz(){
+  startGames();
+  if(NET.delayed&&currentScreen()==="games")showResult();
+}
+const SNAP_PREFIX="kblz-round-v3:";
+const SNAP_TTL=24*60*60*1000;
+function snapKey(id=MY_ID){return SNAP_PREFIX+id;}
+function saveOnlineRound(){
+  if(S.mode!=="online"||!S.joined||!NET.peer||!S.seed)return;
+  const snap={id:MY_ID,peer:NET.peer,room:S.room,role:S.role,seed:S.seed,round:NET.round,prior:NET.prior,
+    name:S.me,other:S.partner,answers:S.quiz.slice(),partnerAnswers:S.partnerQuiz?.slice()||null,
+    ack:NET.quizAck,closed:NET.closed,at:Date.now()};
+  try{localStorage.setItem(snapKey(),JSON.stringify(snap));NET.storageOK=true;}catch(e){NET.storageOK=false;}
+  try{sessionStorage.setItem(SNAP_PREFIX,MY_ID);}catch(e){}
+}
+function forgetOnlineRound(id=MY_ID){
+  try{localStorage.removeItem(snapKey(id));}catch(e){}
+  try{if(sessionStorage.getItem(SNAP_PREFIX)===id)sessionStorage.removeItem(SNAP_PREFIX);}catch(e){}
+}
+function findSavedRound(){
+  try{
+    let preferred=null;try{preferred=sessionStorage.getItem(SNAP_PREFIX);}catch(e){}
+    const matches=[];const keys=Object.keys(localStorage).filter(k=>k.startsWith(SNAP_PREFIX));
+    for(const key of keys){
+      let x;try{x=JSON.parse(localStorage.getItem(key));}catch(e){}
+      if(!x||!Number.isFinite(x.at)||Date.now()-x.at>SNAP_TTL){localStorage.removeItem(key);continue;}
+      if(key!==snapKey(x.id)||!x.peer||!x.seed||!Array.isArray(x.answers)||!/[A-Z2-9]{5}/.test(x.room)||!['host','guest'].includes(x.role))continue;
+      if(x.id===preferred)return x;
+      matches.push(x);
+    }
+    return matches.length===1?matches[0]:null;
+  }catch(e){return null;}
+}
+function refreshResumeButton(){
+  NET.resumeOffer=findSavedRound();const b=$("#resume-online");b.hidden=!NET.resumeOffer;
+  if(NET.resumeOffer)b.textContent="كمّل جولة "+nameText(NET.resumeOffer.name)+" المحفوظة";
+}
+function resumeSavedRound(){
+  const x=NET.resumeOffer;if(!x)return;
+  dropNet();resetRound();MY_ID=x.id;S.mode="online";S.role=x.role;S.room=x.room;S.topic="kblz/v3/"+x.room;
+  S.seed=x.seed;S.qs=pickRound(x.room+"-"+x.seed,2);S.me=nameText(x.name);S.partner=nameText(x.other)||"شريكك";S.partnerKnown=true;
+  S.joined=true;NET.peer=x.peer;NET.round=x.round;NET.prior=x.prior;NET.quizAck=x.ack;NET.closed=x.closed;NET.delayed=true;NET.lastHeard=Date.now();
+  S.quiz=x.answers.slice(0,S.qs.length);S.idx=S.quiz.length;
+  S.partnerQuiz=Array.isArray(x.partnerAnswers)&&x.partnerAnswers.length===S.qs.length?x.partnerAnswers.slice():null;
+  saveOnlineRound();
+  if(S.idx<S.qs.length){show("quiz");renderQuiz();}
+  else if(S.partnerQuiz)finishOnlineQuiz();
+  else {$("#wait-title").textContent="إجاباتك محفوظة";$("#wait-sub").textContent="هنعرض النتيجة أول ما إجابات "+S.partner+" توصل.";$("#wait-slot").replaceChildren();show("wait");}
+  updateNetState();if(!NET.closed){startHeartbeat();ensureNet(false).then(()=>{announce();updateNetState();});}
+}
 function continueOnPhone(){
   if(!S.joined||!S.qs.length)return;
   const role=S.role,me=S.me,other=S.partner,mine=S.quiz.slice(),theirs=S.partnerQuiz?.slice()||[],i=S.idx;
   if(!NET.closed)publish({t:"bye",n:S.me});
-  dropNet();S.topic=null;S.role=null;S.mode="local";S.offlineRole=role;S.localNames=[me,other];S.joined=false;
+  forgetOnlineRound();dropNet();S.topic=null;S.role=null;S.mode="local";S.offlineRole=role;S.localNames=[me,other];S.joined=false;
   S.p1=mine;S.p2=theirs;S.turn=1;S.idx=i;
   if(i<S.qs.length){show("quiz");renderQuiz();}
   else if(theirs.length===S.qs.length){if(!["games","likely","lie","num","duel","abc","result"].includes(currentScreen()))startGames();else syncPlayerStrip();}
@@ -1430,13 +1490,13 @@ document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&S.mode==="online"&&S.topic){ensureNet(true);announce();updateNetState();}
 });
 window.addEventListener("online",()=>{if(S.mode==="online"&&S.topic)ensureNet(true).then(()=>{announce();updateNetState();});});
-window.addEventListener("offline",()=>{if(S.mode==="online"&&S.topic&&S.joined)netbar("الاتصال قطع. إجاباتك لسه موجودة.",true,true);});
+window.addEventListener("offline",()=>{if(S.mode==="online"&&S.topic&&S.joined){NET.delayed=true;updateNetState();}});
 
 async function host(){
   const name=onlineName();if(!name)return;
   S.mode="online"; S.role="host"; S.joined=false; S.partnerKnown=false; S.partner="شريكك";
   S.me=name;
-  dropNet();resetRound();S.room=roomCode(); S.topic="kblz/v3/"+S.room;
+  forgetOnlineRound();dropNet();resetRound();MY_ID=freshPlayerId();S.room=roomCode(); S.topic="kblz/v3/"+S.room;
   S.seed=randId(); S.qs=pickRound(S.room+"-"+S.seed,2);
   $("#room-code").textContent=S.room; show("lobby");
   $("#lobby-state").textContent="بنوصل بالسيرفر…"; $("#lobby-state").classList.remove("wait");
@@ -1453,7 +1513,7 @@ async function joinRoom(){
   S.me=name;
   const c=($("#join-code").value||"").trim().toUpperCase();
   if(c.length<4){ toast("الكود ناقص"); return; }
-  dropNet();resetRound();S.room=c; S.topic="kblz/v3/"+c;
+  forgetOnlineRound();dropNet();resetRound();MY_ID=freshPlayerId();S.room=c; S.topic="kblz/v3/"+c;
   S.seed=null; S.qs=pickRound(c+"-pending",2);
   $("#wait-title").textContent="بندخل الغرفة…"; $("#wait-sub").textContent="لحظة واحدة"; show("wait");
   const topic=S.topic;startHeartbeat();const ok=await ensureNet();
@@ -1500,7 +1560,7 @@ $("#copy-code").onclick=async()=>{ try{ await navigator.clipboard.writeText(S.ro
   catch(e){ toast("الكود: "+S.room); } };
 function dropNet(){
   if(NET.hb){ clearInterval(NET.hb); NET.hb=null; }
-  const clients=NET.clients;NET.clients=[];NET.started=false;NET.seen=new Set();NET.peer=null;NET.closed=false;NET.quizAck=false;NET.round=0;NET.prior=null;NET.lastHeard=0;
+  const clients=NET.clients;NET.clients=[];NET.started=false;NET.seen=new Set();NET.peer=null;NET.closed=false;NET.quizAck=false;NET.round=0;NET.prior=null;NET.lastHeard=0;NET.delayed=false;NET.storageOK=true;
   clients.forEach(c=>{try{c.end(true);}catch(e){}});netbar(null);
 }
 $$("[data-back]").forEach(b=>b.onclick=()=>{ dropNet(); S.topic=null; show("home"); });
@@ -1555,7 +1615,7 @@ $("#again").onclick=()=>{
   S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0}; S.duel=null; S.abc=null; liePick=-1;
   S.qs=pickRound("local-"+Date.now(),2); S.idx=0; show("quiz"); renderQuiz();
 };
-$("#to-home").onclick=()=>{ dropNet(); S.topic=null; show("home"); };
+$("#to-home").onclick=()=>{ if(S.mode==="online"){leaveRound(true);return;}dropNet(); S.topic=null; show("home"); };
 
 /* ================================ قائمة التنقل ================================ */
 const BACK={names:"home",mode:"home",join:"mode",likely:"games",lie:"games",num:"games",duel:"games",abc:"games",result:"games"};
@@ -1569,6 +1629,7 @@ function resetRound(){
 function leaveRound(clear){
   const wasOnline = S.mode==="online" && S.topic;
   if(wasOnline){ try{ publish({t:"bye", n:S.me}); }catch(e){} }
+  if(wasOnline&&clear)forgetOnlineRound();
   setTimeout(()=>{ dropNet(); S.topic=null; S.role=null; S.mode=null; S.joined=false;
     if(clear) resetRound(); show("home"); }, wasOnline?260:0);
 }
@@ -1585,6 +1646,9 @@ $("#nav-back").onclick=()=>{ const bt=backTarget(); $("#navsheet").hidden=true; 
 $("#nav-home").onclick=()=>{ $("#navsheet").hidden=true; leaveRound(false); };
 $("#nav-exit").onclick=()=>{ $("#navsheet").hidden=true; leaveRound(true); };
 
+$("#resume-online").onclick=resumeSavedRound;
+$("#recovered-games").onclick=()=>show("games");
+refreshResumeButton();
 /* ================================ PWA ================================ */
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
