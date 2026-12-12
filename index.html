@@ -502,7 +502,10 @@ const LIKELY=[
 /* ================================ أدوات ================================ */
 const SCREENS=["home","mode","lobby","join","quiz","wait","games","likely","lie","num","duel","abc","result"];
 function currentScreen(){ return SCREENS.find(s=>$("#s-"+s) && $("#s-"+s).classList.contains("on")) || "home"; }
-function show(n){ SCREENS.forEach(s=>$("#s-"+s).classList.toggle("on",s===n)); window.scrollTo({top:0,behavior:"smooth"});
+let RESEND=null;
+function stopResend(){ if(RESEND){ clearInterval(RESEND); RESEND=null; } }
+function startResend(fn,ms){ stopResend(); RESEND=setInterval(fn, ms||2600); }
+function show(n){ stopResend(); SCREENS.forEach(s=>$("#s-"+s).classList.toggle("on",s===n)); window.scrollTo({top:0,behavior:"smooth"});
   const nb=$("#navbtn"); if(nb) nb.hidden = (n==="home");
   const sh=$("#navsheet"); if(sh) sh.hidden=true; }
 function toast(t){ const w=$("#toast"); $("#toast-text").textContent=t; w.classList.add("show");
@@ -594,7 +597,8 @@ function pickQuiz(i){
   publish({t:"quiz", a:S.quiz, n:S.me});
   if(S.partnerQuiz){ startGames(); }
   else { $("#wait-title").textContent="جاوبت كل حاجة";
-    $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…"; show("wait"); }
+    $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…"; show("wait");
+    startResend(()=>{ if(!isOnline()||S.partnerQuiz) return stopResend(); publish({t:"quiz", a:S.quiz, n:S.me}); }); }
 }
 
 /* ================================ مين الأكثر احتمالاً ================================ */
@@ -801,6 +805,8 @@ function pickDuel(i){
   $("#wait-title").textContent="خلصت اختياراتك";
   $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…";
   show("wait");
+  startResend(()=>{ if(!isOnline()||(S.duel&&S.duel.theirs)) return stopResend();
+    if(S.duel) publish({t:"duel", g:S.duel.kind, a:S.duel.mine, n:S.me}); });
 }
 function finishDuel(a,b){
   let same=0; const n=duelItems(S.duel.kind).length;
@@ -825,6 +831,7 @@ function renderAbc(){
   $("#abc-cat").textContent=it.c+" — تبدأ بحرف «"+it.l+"»";
   $("#abc-input").value="";
 }
+function abcCount(arr){ return (arr||[]).filter(x=>x!=null && String(x).length).length; }
 function sendAbc(){
   const v=normAns($("#abc-input").value);
   if(!v){ toast("اكتب حاجة الأول"); return; }
@@ -847,10 +854,13 @@ function sendAbc(){
     }
     return showAbcReveal(S.abc.p1,S.abc.p2);
   }
-  if(S.abc.theirs.length>=ABC.length) return showAbcReveal(S.abc.mine,S.abc.theirs);
+  if(abcCount(S.abc.theirs)>=ABC.length) return showAbcReveal(S.abc.mine,S.abc.theirs);
   $("#wait-title").textContent="خلصت حروفك";
   $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…";
   show("wait");
+  startResend(()=>{ if(!isOnline()) return stopResend();
+    if(abcCount(S.abc.theirs)>=ABC.length) return stopResend();
+    for(let i=0;i<S.abc.mine.length;i++) if(S.abc.mine[i]!=null) publish({t:"abc", i:i, v:S.abc.mine[i], n:S.me}); });
 }
 function showAbcReveal(mine,theirs){
   $("#abc-play").style.display="none"; $("#abc-reveal").style.display="block";
@@ -983,7 +993,7 @@ function onMsg(payload){
   if(m.t==="abc"){
     if(!S.abc) S.abc={idx:0, mine:[], theirs:[], turn:1, p1:[], p2:[]};
     S.abc.theirs[m.i]=m.v;
-    if(S.abc.mine.length>=ABC.length && S.abc.theirs.length>=ABC.length) showAbcReveal(S.abc.mine,S.abc.theirs);
+    if(abcCount(S.abc.mine)>=ABC.length && abcCount(S.abc.theirs)>=ABC.length){ stopResend(); showAbcReveal(S.abc.mine,S.abc.theirs); }
   }
   if(m.t==="againreq"&&S.role==="host"&&S.topic){
     S.seed=randId(); S.qs=pickRound(S.room+"-"+S.seed,2);
@@ -1118,6 +1128,7 @@ async function joinRoom(){
 
 /* ================================ الانتقالات ================================ */
 function startGames(){
+  stopResend();
   if(!isLocal() && (!S.partnerQuiz || S.partnerQuiz.length!==S.qs.length)) return;
   S.gameScore={likely:0,lie:0,num:0,duel:0,cup:0};
   show("games");
