@@ -1,32 +1,35 @@
-/* كابلز — service worker بسيط: بيجيب من النت الأول، ولو مفيش نت بيرجع للنسخة المحفوظة */
-const CACHE = "kblz-v1";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
-
-self.addEventListener("install", (e) => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}));
+const CACHE='kblz-shell-v21';
+const root=new URL('./',self.registration.scope);
+const assets=['./','./manifest.webmanifest','./mqtt-local.js'];
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE).then(async cache=>{
+    await Promise.all(assets.map(async path=>{
+      try{const request=new Request(new URL(path,root),{cache:'reload'});const response=await fetch(request);if(response.ok)await cache.put(new URL(path,root),response);}catch{}
+    }));
+    await self.skipWaiting();
+  }));
 });
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    await Promise.all((await caches.keys()).filter(k=>k.startsWith('kblz-shell-')&&k!==CACHE).map(k=>caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
-
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // الوسيط والخطوط بتروح النت زي ما هي
-  e.respondWith(
-    fetch(req)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        return res;
-      })
-      .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
-  );
+self.addEventListener('fetch',event=>{
+  const req=event.request,url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==root.origin||!url.pathname.startsWith(root.pathname))return;
+  const isApp=req.mode==='navigate'&&(url.pathname===root.pathname||url.pathname===new URL('index.html',root).pathname);
+  const isAsset=assets.slice(1).some(path=>new URL(path,root).pathname===url.pathname);
+  if(!isApp&&!isAsset)return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE),key=isApp?root.href:new URL(url.pathname,root).href;
+    try{
+      const response=await fetch(req,{cache:'no-cache'});
+      if(!response.ok)throw new Error('App shell unavailable');
+      try{await cache.put(key,response.clone());}catch{}
+      return response;
+    } catch {
+      return (await cache.match(key))|| (isApp&&((await caches.match(req))||(await caches.match(root.href))))||Response.error();
+    }
+  })());
 });
