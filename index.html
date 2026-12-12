@@ -613,10 +613,11 @@ const MY_ID="p"+Math.random().toString(16).slice(2,10);
 function isOnline(){ return NET.clients.some(c=>c.connected); }
 
 function netbar(text, retry){
-  const el=$("#netbar");
-  if(!text){ el.hidden=true; el.innerHTML=""; return; }
+  const el=$("#netbar"), nb=$("#navbtn");
+  if(!text){ el.hidden=true; el.innerHTML=""; if(nb) nb.style.top="8px"; return; }
   el.hidden=false;
   el.innerHTML='<span>'+esc(text)+'</span>'+(retry?'<button id="net-retry" type="button">جرّب تاني</button>':'');
+  if(nb) nb.style.top=Math.round(el.getBoundingClientRect().bottom+8)+"px";
   const b=$("#net-retry");
   if(b) b.onclick=()=>{ netbar("بنحاول نوصل تاني…",false); ensureNet(true); };
 }
