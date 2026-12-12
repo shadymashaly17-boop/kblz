@@ -529,6 +529,7 @@ const S={ mode:null, role:null, room:null, me:"", partner:"شريكك",
   likely:[], partnerLikely:null, lkIdx:0, lkTurn:1, lk1:[], lk2:[],
   lie:{mine:null, theirs:null}, num:{mine:null, theirs:null, guess:null, theirGuess:null, sent:false},
   gameScore:{likely:0,lie:0,num:0}, client:null, topic:null };
+window.__S=S;
 
 const isLocal = ()=>S.mode==="local";
 const myRoleForQuiz = ()=> isLocal() ? (S.turn===1?"host":"guest") : S.role;
@@ -599,7 +600,8 @@ function pickQuiz(i){
   if(S.partnerQuiz){ startGames(); }
   else { $("#wait-title").textContent="جاوبت كل حاجة";
     $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…"; show("wait");
-    startResend(()=>{ if(!isOnline()||S.partnerQuiz) return stopResend(); publish({t:"quiz", a:S.quiz, n:S.me}); }); }
+    startResend(()=>{ if(!isOnline()||S.partnerQuiz) return stopResend();
+      publish({t:"sync", want:"quiz"}); publish({t:"quiz", a:S.quiz.slice(0,S.qs.length), n:S.me}); }); }
 }
 
 /* ================================ مين الأكثر احتمالاً ================================ */
@@ -808,7 +810,7 @@ function pickDuel(i){
   $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…";
   show("wait");
   startResend(()=>{ if(!isOnline()||(S.duel&&S.duel.theirs)) return stopResend();
-    if(S.duel) publish({t:"duel", g:S.duel.kind, a:S.duel.mine, n:S.me}); });
+    if(S.duel){ publish({t:"sync", want:"duel"}); publish({t:"duel", g:S.duel.kind, a:S.duel.mine, n:S.me}); } });
 }
 function finishDuel(a,b){
   let same=0; const n=duelItems(S.duel.kind).length;
@@ -862,6 +864,7 @@ function sendAbc(){
   show("wait");
   startResend(()=>{ if(!isOnline()) return stopResend();
     if(abcCount(S.abc.theirs)>=ABC.length) return stopResend();
+    publish({t:"sync", want:"abc"});
     for(let i=0;i<S.abc.mine.length;i++) if(S.abc.mine[i]!=null) publish({t:"abc", i:i, v:S.abc.mine[i], n:S.me}); });
 }
 function showAbcReveal(mine,theirs){
@@ -908,7 +911,7 @@ function showResult(){
     "خمّن الرقم: "+g.num+" إجابة صح<br>"+
     "لو خيروك: اتفقتوا في <b>"+(g.duel||0)+"</b> من "+DUEL.length+"<br>"+
     "كوبين: اتفقتوا في <b>"+(g.cup||0)+"</b> من "+CUP.length+"<br>"+
-    "تحدي الحروف: "+((S.abc && ((S.abc.mine&&S.abc.mine.length)||(S.abc.p1&&S.abc.p1.length)))?"خلصتوه 👏":"لسه");
+    "تحدي الحروف: "+((S.abc && (abcCount(S.abc.mine)>=ABC.length || abcCount(S.abc.p1)>=ABC.length))?"خلصتوه 👏":"لسه");
   show("result");
   if(pct>=65) confetti();
 }
@@ -969,6 +972,11 @@ function onMsg(payload){
     if(m.s && m.s!==S.seed){ S.seed=m.s; S.qs=pickRound(S.room+"-"+S.seed,2); }
     netbar(null);
     S.idx=0; show("quiz"); renderQuiz();
+  }
+  if(m.t==="sync"&&S.topic){
+    if(m.want==="quiz" && S.quiz && abcCount(S.quiz)>=S.qs.length) publish({t:"quiz", a:S.quiz.slice(0,S.qs.length), n:S.me});
+    if(m.want==="duel" && S.duel && S.duel.mine && S.duel.mine.length) publish({t:"duel", g:S.duel.kind, a:S.duel.mine, n:S.me});
+    if(m.want==="abc" && S.abc && abcCount(S.abc.mine)) for(let i=0;i<S.abc.mine.length;i++) if(S.abc.mine[i]!=null) publish({t:"abc", i:i, v:S.abc.mine[i], n:S.me});
   }
   if(m.t==="quiz"){
     const arr=Array.isArray(m.a)?m.a:[];
