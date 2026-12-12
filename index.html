@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كابلز — أسئلة وألعاب للاتنين</title>
+<meta name="theme-color" content="#150c2b">
+<meta name="description" content="كابلز: غرفة بكود، أسئلة عن شريكك وأسئلة عامة ومواقف، وألعاب زي مين الأكثر احتمالاً وحقيقتان وكذبة. نسبة توافق في الآخر.">
+<meta property="og:title" content="كابلز — أسئلة وألعاب للاتنين">
+<meta property="og:description" content="افتحوا غرفة بكود، جاوبوا، وشوفوا نسبة توافقكم وفين اختلفتوا.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5c8a'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='white'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--bg:#150c2b;--bg2:#241047;--card:#241a45;--card2:#2d2153;--ink:#fff;--muted:#b9aee0;
+    --pink:#ff5c8a;--purple:#a855f7;--mint:#3ddc97;--line:rgba(255,255,255,.12);--warn:#ffb84d}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{background:radial-gradient(1200px 600px at 80% -10%,#4b1d6b 0,transparent 60%),
+    radial-gradient(900px 500px at 10% 110%,#6d1b4a 0,transparent 55%),
+    linear-gradient(160deg,var(--bg) 0,var(--bg2) 100%);
+    background-attachment:fixed;color:var(--ink);font-family:'Cairo',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+    font-size:16px;line-height:1.7;overflow-x:hidden}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(26px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+  .screen{display:none;flex:1;flex-direction:column;animation:in .3s cubic-bezier(.2,.8,.2,1)}
+  .screen.on{display:flex}
+  @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  h1,h2,h3{margin:0;line-height:1.35}
+  .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px;font-size:29px;font-weight:800}
+  .brand .heart{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--purple));
+    display:grid;place-items:center;font-size:17px;box-shadow:0 8px 24px rgba(255,92,138,.35)}
+  .tag{text-align:center;color:var(--muted);font-size:13.5px;margin:2px 0 16px}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:22px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.28);margin-bottom:12px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;
+    border-radius:18px;border:0;font:inherit;font-weight:800;font-size:16.5px;color:#fff;
+    background:linear-gradient(135deg,var(--pink),var(--purple));cursor:pointer;
+    transition:transform .12s ease;box-shadow:0 12px 30px rgba(168,85,247,.3)}
+  .btn:active{transform:scale(.975)}
+  .btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none}
+  .btn.small{padding:11px 14px;font-size:14.5px;border-radius:14px}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  input,textarea{width:100%;padding:13px 15px;border-radius:16px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:16px;outline:none}
+  input:focus,textarea:focus{border-color:rgba(255,92,138,.6)}
+  textarea{resize:vertical;min-height:52px}
+  .code{font-size:36px;font-weight:900;letter-spacing:10px;text-align:center;padding:16px 6px 16px 16px;
+    border-radius:20px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.28);
+    font-family:'Courier New',monospace}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+    background:rgba(255,255,255,.08);font-size:12.5px;color:var(--muted)}
+  .progress{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:4px 0 12px}
+  .progress i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .35s cubic-bezier(.2,.8,.2,1)}
+  .q{font-size:21px;font-weight:800;line-height:1.5;margin:8px 0 14px}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{text-align:right;padding:14px 15px;border-radius:16px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:15.5px;cursor:pointer;
+    transition:transform .1s,background .2s,border-color .2s}
+  .opt:active{transform:scale(.985)}
+  .opt.sel{background:linear-gradient(135deg,rgba(255,92,138,.28),rgba(168,85,247,.28));border-color:rgba(255,92,138,.7)}
+  .opt.right{border-color:rgba(61,220,151,.7);background:rgba(61,220,151,.15)}
+  .opt.wrong{border-color:rgba(255,120,120,.6);background:rgba(255,120,120,.12)}
+  .who{font-size:13px;color:var(--muted);margin-bottom:2px;display:flex;justify-content:space-between}
+  .spacer{flex:1}
+  .score{font-size:62px;font-weight:900;text-align:center;line-height:1;margin:6px 0 0;
+    background:linear-gradient(135deg,#ffd1e0,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .score small{font-size:24px}
+  .verdict{text-align:center;font-weight:800;font-size:18px;margin:2px 0 4px}
+  .diff{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .diff b{display:block;margin-bottom:3px;font-weight:700}
+  .diff span{color:var(--muted)}
+  .dots{display:flex;gap:5px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22)}
+  .dots i.on{background:var(--pink)}
+  .toast{position:fixed;inset-inline:0;bottom:20px;display:flex;justify-content:center;pointer-events:none;z-index:50}
+  .toast div{background:#2b1f52;border:1px solid var(--line);padding:9px 15px;border-radius:14px;font-size:13.5px;
+    opacity:0;transform:translateY(10px);transition:.25s;max-width:90vw;text-align:center}
+  .toast.show div{opacity:1;transform:none}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+  .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(106vh) rotate(540deg);opacity:.15}}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(61,220,151,.15);color:var(--mint);
+    padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  .badge.wait{background:rgba(255,184,77,.15);color:var(--warn)}
+  .tile{display:flex;align-items:center;gap:12px;padding:15px;border-radius:18px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);cursor:pointer;text-align:right;color:var(--ink);font:inherit;width:100%}
+  .tile .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+    background:linear-gradient(135deg,rgba(255,92,138,.35),rgba(168,85,247,.35));flex:0 0 auto}
+  .tile b{display:block;font-size:15.5px}
+  .tile span{font-size:12.5px;color:var(--muted)}
+  .num{font-size:52px;font-weight:900;text-align:center;letter-spacing:2px;
+    background:linear-gradient(135deg,var(--mint),#7bdff2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .reveal{display:flex;gap:10px;margin-top:10px}
+  .reveal>div{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;font-size:13.5px}
+  .reveal b{display:block;font-size:15px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="heart">♥</span> كابلز</div>
+  <div class="tag">أسئلة وألعاب للاتنين — أونلاين بكود، أو على موبايل واحد</div>
+
+  <section class="screen on" id="s-home">
+    <div class="card stack">
+      <button class="tile" id="go-online"><span class="ico">🔗</span><span><b>لاعبوا بعض أونلاين</b><span>واحد يعمل غرفة ويطلع كود</span></span></button>
+      <button class="tile" id="go-local"><span class="ico">📱</span><span><b>على موبايل واحد</b><span>تبادلوا الجهاز، نفس الأسئلة والألعاب</span></span></button>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:6px">الجولة فيها</h3>
+      <div class="hint" style="text-align:right;margin:0">٩ أسئلة (عن شريكك · عامة · مواقف) وبعدها ٣ ألعاب: مين الأكثر احتمالاً، حقيقتان وكذبة، خمّن الرقم — وفي الآخر نسبة توافقكم وفين اختلفتوا.</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="foot">مجاني · مفيش تسجيل · مفيش بيانات بتتحفظ على سيرفر</div>
+  </section>
+
+  <section class="screen" id="s-mode">
+    <div class="card stack">
+      <h3>اسمك</h3>
+      <input id="my-name" maxlength="14" placeholder="مثال: شادي" autocomplete="nickname">
+      <button class="btn" id="do-host">اعمل غرفة وطلع كود</button>
+      <button class="btn ghost" id="do-join">عندي كود — ادخل</button>
+      <button class="btn ghost small" data-back>رجوع</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-lobby">
+    <div class="card stack">
+      <h3>الغرفة جاهزة</h3>
+      <div class="code" id="room-code">·····</div>
+      <div class="hint">ابعت الكود ده لشريكك يدخله من لعبة عنده على موبايله</div>
+      <div style="text-align:center;margin-top:4px"><span class="badge wait" id="lobby-state">مستنيين شريكك…</span></div>
+      <button class="btn ghost small" id="copy-code">انسخ الكود</button>
+      <button class="btn ghost small" data-back>إلغاء</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-join">
+    <div class="card stack">
+      <h3>اكتب الكود</h3>
+      <input id="join-code" maxlength="5" placeholder="K7M2Q" autocapitalize="characters"
+        style="text-align:center;font-size:24px;letter-spacing:8px;font-weight:900">
+      <button class="btn" id="do-join-now">يلا ندخل</button>
+      <button class="btn ghost small" data-back>رجوع</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-quiz">
+    <div class="who"><span id="quiz-who"></span><span id="quiz-count"></span></div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="card" style="flex:1">
+      <div class="pill" id="q-kind">سؤال</div>
+      <div class="q" id="q-text"></div>
+      <div class="opts" id="q-opts"></div>
+    </div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <section class="screen" id="s-wait">
+    <div class="spacer"></div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:38px">💌</div>
+      <h3 id="wait-title">جاوبت كل حاجة</h3>
+      <div class="hint" id="wait-sub">مستنيين شريكك يخلص…</div>
+      <div id="wait-slot" style="margin-top:14px"></div>
+    </div>
+    <div class="spacer"></div>
+  </section>
+
+  <section class="screen" id="s-games">
+    <div class="card stack">
+      <h3 style="font-size:17px">ألعاب الجولة</h3>
+      <button class="tile" id="g-likely"><span class="ico">🤔</span><span><b>مين الأكثر احتمالاً</b><span>٤ مواقف — مين فيكم أقرب ليها؟</span></span></button>
+      <button class="tile" id="g-lie"><span class="ico">🎭</span><span><b>حقيقتان وكذبة</b><span>اكتب ٣ حاجات، وشريكك يلاقي الكذبة</span></span></button>
+      <button class="tile" id="g-num"><span class="ico">🔢</span><span><b>خمّن الرقم</b><span>رقم على جبهتك، والتاني بيسأل نعم/لا</span></span></button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="to-result">شوف النتيجة</button>
+  </section>
+
+  <section class="screen" id="s-likely">
+    <div class="who"><span>مين الأكثر احتمالاً</span><span id="lk-count"></span></div>
+    <div class="progress"><i id="lk-bar"></i></div>
+    <div class="card" style="flex:1">
+      <div class="q" id="lk-text"></div>
+      <div class="opts" id="lk-opts"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-lie">
+    <div class="card" id="lie-write">
+      <h3 style="font-size:17px">اكتب ٣ حاجات عنك</h3>
+      <div class="hint" style="text-align:right;margin:4px 0 8px">اتنين صح وواحدة كذب. شريكك هيحاول يلاقي الكذبة.</div>
+      <input id="lie1" maxlength="70" placeholder="حاجة رقم ١">
+      <input id="lie2" maxlength="70" placeholder="حاجة رقم ٢" style="margin-top:8px">
+      <input id="lie3" maxlength="70" placeholder="حاجة رقم ٣" style="margin-top:8px">
+      <label for="lie-lie">أنهي واحدة الكذب؟</label>
+      <div class="row" id="lie-pick">
+        <button class="btn ghost small" data-pick="0">١</button>
+        <button class="btn ghost small" data-pick="1">٢</button>
+        <button class="btn ghost small" data-pick="2">٣</button>
+      </div>
+      <div style="margin-top:12px"><button class="btn" id="lie-send">خلصت</button></div>
+    </div>
+    <div class="card" id="lie-guess" style="display:none">
+      <h3 style="font-size:17px" id="lie-guess-title">فين الكذبة؟</h3>
+      <div class="opts" id="lie-guess-opts"></div>
+    </div>
+    <div class="card" id="lie-done" style="display:none">
+      <h3 style="font-size:17px" id="lie-result"></h3>
+      <div class="hint" id="lie-detail" style="text-align:right"></div>
+      <div style="margin-top:12px"><button class="btn" id="lie-back">رجوع للألعاب</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-num">
+    <div class="card">
+      <h3 style="font-size:17px">خمّن الرقم</h3>
+      <div class="hint" style="text-align:right;margin:4px 0 10px">كل واحد هيجيله رقم من ١ لـ٥٠، والرقم ده بيظهر لشريكك بس. اسألوه أسئلة نعم/لا لحد ما تعرفوا الرقم، وبعدين اكتبوا تخمينكم.</div>
+      <div class="reveal" id="num-reveal"></div>
+    </div>
+    <div class="card" id="num-guess-box">
+      <label for="num-guess">تخمينك لرقم شريكك</label>
+      <input id="num-guess" type="number" min="1" max="50" inputmode="numeric" placeholder="1 - 50">
+      <div style="margin-top:12px"><button class="btn" id="num-send">ابعته</button></div>
+    </div>
+    <div class="card" id="num-done" style="display:none">
+      <h3 style="font-size:17px" id="num-result"></h3>
+      <div class="hint" id="num-detail" style="text-align:right"></div>
+      <div style="margin-top:12px"><button class="btn" id="num-back">رجوع للألعاب</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-result">
+    <div class="card">
+      <div class="score" id="score">0<small>%</small></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="hint" id="score-note"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:8px">فين اختلفتوا</h3>
+      <div id="diffs"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;margin-bottom:8px">الألعاب</h3>
+      <div id="game-summary" class="hint" style="text-align:right"></div>
+    </div>
+    <div class="stack">
+      <button class="btn" id="again">جولة تانية</button>
+      <button class="btn ghost small" id="to-home">البداية</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"><div id="toast-text"></div></div>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=(s)=>document.querySelector(s), $$=(s)=>[...document.querySelectorAll(s)];
+
+/* ================================ المحتوى ================================ */
+// kind: guess = عن الشريك (واحد بيخمّن والتاني بيجاوب عن نفسه) · self = عام · scene = موقف
+const QUESTIONS=[
+  {k:"guess",g:"شريكك لو زهقان، بيروح فين؟",s:"إنت لو زهقان، بتروح فين؟",
+   o:["ينام ويقفل الدنيا","يقعد معايا ونتكلم","يخرج يتمشى لوحده","يفتح موبايله ويتفرج"]},
+  {k:"guess",g:"شريكك بيعرفك أكتر من إيه؟",s:"إنت حاسس إن شريكك بيعرفك أكتر من إيه؟",
+   o:["مزاجي من نظرة","اللي أنا خايف أقوله","اللي بيفرحني","اللي بيعصبني"]},
+  {k:"guess",g:"أكتر حاجة شريكك بيحبها فيك؟",s:"إيه أكتر حاجة بتفتخر بيها في نفسك؟",
+   o:["إني بحن عليه","إني بضحّكه","إني سامع كلامه","إني بجتهد في شغلي/دراستي"]},
+  {k:"self",t:"إيه أهم حاجة في العلاقة من رأيك؟",
+   o:["الصراحة مهما كانت قاسية","الاهتمام بالتفاصيل الصغيرة","إننا نتكلم كل يوم","إن كل واحد يبقى له مساحته"]},
+  {k:"self",t:"لو حصلت مشكلة، مين بيبدأ يصالح؟",
+   o:["أنا على طول","هو على طول","اللي يهدى الأول","بنفضل نستنى بعض"]},
+  {k:"self",t:"الخروجات المفضلة عندك؟",
+   o:["قهوة هادية ونتكلم","مطعم وأكل حلو","خروجة مع أصحابنا","فيلم في البيت"]},
+  {k:"scene",t:"لو شريكك نسي عيد ميلادك، هتعمل إيه؟",s:"لو انت نسيت عيد ميلاد شريكك، هتعمل إيه؟",
+   o:["أزعل وأقوله","أعديها وأقول مش مهم","أفكّره بهزار","أجهزله مفاجأة تانية"]},
+  {k:"scene",t:"لو شريكك مسافر أسبوع من غير نت، هتعمل إيه؟",s:"لو انت مسافر أسبوع من غير نت، هتعمل إيه؟",
+   o:["أكتبله كل يوم وأبعته بعدين","أركز في يومي لحد ما يرجع","أزعل منه","أجهزله حاجة ترجعله"]},
+  {k:"scene",t:"لو شريكك قالك سر كبير، هتعمل إيه؟",s:"لو انت قلت سر كبير لشريكك، بتتوقع إيه؟",
+   o:["أحفظه مهما حصل","أقوله لحد ما أتأكد","مش بحب الأسرار","بقوله لصاحبي بس"]}
+];
+
+const LIKELY=[
+  "مين الأكثر احتمالاً إنه ينسى مواعيده؟",
+  "مين الأكثر احتمالاً إنه ينام في وسط فيلم؟",
+  "مين الأكثر احتمالاً إنه يصالح الأول؟",
+  "مين الأكثر احتمالاً إنه يصرف فلوس على حاجة مش محتاجها؟"
+];
+
+/* ================================ أدوات ================================ */
+const SCREENS=["home","mode","lobby","join","quiz","wait","games","likely","lie","num","result"];
+function show(n){ SCREENS.forEach(s=>$("#s-"+s).classList.toggle("on",s===n)); window.scrollTo({top:0,behavior:"smooth"}); }
+function toast(t){ const w=$("#toast"); $("#toast-text").textContent=t; w.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>w.classList.remove("show"),2400); }
+function confetti(){ const box=$("#confetti"); box.innerHTML="";
+  const c=["#ff5c8a","#a855f7","#3ddc97","#ffd166","#7bdff2"];
+  for(let i=0;i<44;i++){ const p=document.createElement("i"); p.style.left=(Math.random()*100)+"vw";
+    p.style.background=c[i%c.length]; p.style.animationDuration=(1.7+Math.random()*1.7)+"s";
+    p.style.animationDelay=(Math.random()*.5)+"s"; box.appendChild(p); }
+  setTimeout(()=>box.innerHTML="",4200); }
+function roomCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let o="";
+  for(let i=0;i<5;i++) o+=a[Math.floor(Math.random()*a.length)]; return o; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+
+/* ================================ الحالة ================================ */
+const S={ mode:null, role:null, room:null, me:"", partner:"شريكك",
+  quiz:[], partnerQuiz:null, idx:0, turn:1, p1:[], p2:[],
+  likely:[], partnerLikely:null, lkIdx:0, lkTurn:1, lk1:[], lk2:[],
+  lie:{mine:null, theirs:null}, num:{mine:null, theirs:null, guess:null, theirGuess:null},
+  gameScore:{likely:0,lie:0,num:0}, client:null, topic:null };
+
+const isLocal = ()=>S.mode==="local";
+const myRoleForQuiz = ()=> isLocal() ? (S.turn===1?"host":"guest") : S.role;
+
+/* ================================ الأسئلة ================================ */
+function qFor(i, role){
+  const q=QUESTIONS[i];
+  if(q.k==="self") return {text:q.t, opts:q.o, kind:"سؤال عام"};
+  if(q.k==="scene"){
+    const asking = role==="host";
+    return {text: asking?q.t:q.s, opts:q.o, kind:"موقف"};
+  }
+  const guessing = role==="host";
+  return {text: guessing?q.g:q.s, opts:q.o, kind: guessing?"عن شريكك":"عن نفسك"};
+}
+function renderQuiz(){
+  const role=myRoleForQuiz(), q=qFor(S.idx, role);
+  $("#q-kind").textContent=q.kind;
+  $("#q-text").textContent=q.text;
+  $("#quiz-count").textContent=(S.idx+1)+" / "+QUESTIONS.length;
+  const box=$("#q-opts"); box.innerHTML="";
+  q.opts.forEach((label,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=label;
+    b.onclick=()=>{ box.querySelectorAll(".opt").forEach(c=>c.classList.remove("sel")); b.classList.add("sel");
+      setTimeout(()=>pickQuiz(i),170); };
+    box.appendChild(b);
+  });
+  $("#bar").style.width=(S.idx/QUESTIONS.length*100)+"%";
+  const d=$("#dots"); d.innerHTML="";
+  for(let i=0;i<QUESTIONS.length;i++){ const e=document.createElement("i"); if(i<S.idx) e.className="on"; d.appendChild(e); }
+  $("#quiz-who").textContent = isLocal()
+    ? (S.turn===1?"دورك انت":"دور شريكك")
+    : (S.role==="host" ? "انت "+S.me : "انت "+S.me);
+}
+function pickQuiz(i){
+  if(isLocal()){ (S.turn===1?S.p1:S.p2)[S.idx]=i; } else { S.quiz[S.idx]=i; }
+  S.idx++;
+  if(S.idx<QUESTIONS.length) return renderQuiz();
+  if(isLocal()){
+    if(S.turn===1){
+      S.turn=2; S.idx=0;
+      $("#wait-title").textContent="ادي الموبايل لشريكك";
+      $("#wait-sub").textContent="خلي اللي جاوب يستنى بعيد، والتاني يجاوب لوحده";
+      $("#wait-slot").innerHTML='<button class="btn" id="p2go">أنا جاهز</button>';
+      $("#p2go").onclick=()=>{ $("#wait-slot").innerHTML=""; show("quiz"); renderQuiz(); };
+      show("wait");
+    } else {
+      S.partnerQuiz=S.p2; startGames();
+    }
+    return;
+  }
+  publish({t:"quiz", a:S.quiz, n:S.me});
+  if(S.partnerQuiz){ startGames(); }
+  else { $("#wait-title").textContent="جاوبت كل حاجة";
+    $("#wait-sub").textContent="مستنيين "+S.partner+" يخلص…"; show("wait"); }
+}
+
+/* ================================ مين الأكثر احتمالاً ================================ */
+function renderLikely(){
+  $("#lk-text").textContent=LIKELY[S.lkIdx];
+  $("#lk-count").textContent=(S.lkIdx+1)+" / "+LIKELY.length;
+  $("#lk-bar").style.width=(S.lkIdx/LIKELY.length*100)+"%";
+  const box=$("#lk-opts"); box.innerHTML="";
+  const names = isLocal() ? ["أنا","شريكي"] : [S.me, S.partner];
+  names.forEach((label,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=label;
+    b.onclick=()=>{ box.querySelectorAll(".opt").forEach(c=>c.classList.remove("sel")); b.classList.add("sel");
+      setTimeout(()=>pickLikely(i),170); };
+    box.appendChild(b);
+  });
+}
+function pickLikely(i){
+  if(isLocal()){ (S.lkTurn===1?S.lk1:S.lk2)[S.lkIdx]=i; } else { S.likely[S.lkIdx]=i; }
+  S.lkIdx++;
+  if(S.lkIdx<LIKELY.length) return renderLikely();
+  if(isLocal()){
+    if(S.lkTurn===1){
+      S.lkTurn=2; S.lkIdx=0;
+      $("#wait-title").textContent="ادي الموبايل لشريكك";
+      $("#wait-sub").textContent="نفس المواقف، جاوب انت كمان";
+      $("#wait-slot").innerHTML='<button class="btn" id="lk2go">أنا جاهز</button>';
+      $("#lk2go").onclick=()=>{ $("#wait-slot").innerHTML=""; show("likely"); renderLikely(); };
+      show("wait");
+    } else { finishLikely(S.lk1,S.lk2); }
+    return;
+  }
+  publish({t:"likely", a:S.likely, n:S.me});
+  if(S.partnerLikely){ finishLikely(S.likely,S.partnerLikely); }
+  else { $("#wait-title").textContent="خلصت المواقف"; $("#wait-sub").textContent="مستنيين "+S.partner+"…"; show("wait"); }
+}
+function finishLikely(a,b){
+  let same=0; for(let i=0;i<LIKELY.length;i++) if(a[i]===b[i]) same++;
+  S.gameScore.likely=same;
+  toast("اتفقوا في "+same+" من "+LIKELY.length);
+  show("games");
+}
+
+/* ================================ حقيقتان وكذبة ================================ */
+let liePick=-1;
+$$("[data-pick]").forEach(b=>b.onclick=()=>{
+  liePick=+b.dataset.pick; $$("[data-pick]").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
+});
+$("#lie-send").onclick=()=>{
+  const t=[$("#lie1").value.trim(),$("#lie2").value.trim(),$("#lie3").value.trim()];
+  if(t.some(x=>!x) || liePick<0){ toast("اكتب التلاتة وحدد الكذبة"); return; }
+  S.lie.mine={t, lie:liePick};
+  if(isLocal()){
+    $("#lie-write").style.display="none";
+    $("#lie-guess").style.display="block";
+    $("#lie-guess-title").textContent="شريكك: فين الكذبة؟";
+    const box=$("#lie-guess-opts"); box.innerHTML="";
+    t.forEach((x,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=x;
+      b.onclick=()=>{ S.lie.theirs={guess:i}; showLieResult(); }; box.appendChild(b); });
+  } else {
+    publish({t:"lie", v:S.lie.mine, n:S.me});
+    $("#lie-write").style.display="none"; $("#lie-guess").style.display="none";
+    $("#lie-done").style.display="block";
+    $("#lie-result").textContent="مستنيين "+S.partner+" يبعت التلاتة بتوعه";
+    $("#lie-detail").textContent="";
+    if(S.lie.theirs) renderLieGuess();
+  }
+};
+function renderLieGuess(){
+  $("#lie-done").style.display="none"; $("#lie-guess").style.display="block";
+  $("#lie-write").style.display="none";
+  $("#lie-guess-title").textContent=S.partner+": فين الكذبة؟";
+  const box=$("#lie-guess-opts"); box.innerHTML="";
+  S.lie.theirs.t.forEach((x,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=x;
+    b.onclick=()=>{ publish({t:"lieguess", v:i, n:S.me}); S.lie.theirs.guess=i; showLieResult(); }; box.appendChild(b); });
+}
+function showLieResult(){
+  const ok = S.lie.theirs && S.lie.theirs.guess===S.lie.theirs.lie;
+  S.gameScore.lie = ok?1:0;
+  $("#lie-write").style.display="none"; $("#lie-guess").style.display="none"; $("#lie-done").style.display="block";
+  $("#lie-result").textContent = ok ? "لقيتها! 🎯" : "مالقتهاش 😅";
+  $("#lie-detail").textContent = "الكذبة كانت: " + S.lie.theirs.t[S.lie.theirs.lie];
+  if(ok) confetti();
+}
+
+/* ================================ خمّن الرقم ================================ */
+function startNum(){
+  if(!S.num.mine) S.num.mine=1+Math.floor(Math.random()*50);
+  if(!isLocal() && !S.num.theirs){
+    $("#num-reveal").innerHTML='<div>رقمك انت<b>'+S.num.mine+'</b></div><div>مستنيين رقم '+esc(S.partner)+'<b>…</b></div>';
+    publish({t:"num", v:S.num.mine, n:S.me});
+    return;
+  }
+  renderNum();
+}
+function renderNum(){
+  const mine=S.num.mine, theirs=S.num.theirs;
+  $("#num-reveal").innerHTML =
+    '<div>رقمك انت<b>'+mine+'</b><br><span style="font-size:11.5px">متقولهوش</span></div>'+
+    '<div>رقم '+esc(S.partner)+'<b>'+(theirs||"—")+'</b><br><span style="font-size:11.5px">اسأله نعم/لا</span></div>';
+}
+$("#num-send").onclick=()=>{
+  const v=parseInt($("#num-guess").value,10);
+  if(!(v>=1&&v<=50)){ toast("اكتب رقم من ١ لـ٥٠"); return; }
+  S.num.guess=v;
+  if(isLocal()){
+    const right = v===S.num.theirs;
+    S.gameScore.num = right?1:0;
+    $("#num-done").style.display="block"; $("#num-guess-box").style.display="none";
+    $("#num-result").textContent = right?"جبتها 🎯":"قريب… الرقم كان "+S.num.theirs;
+    $("#num-detail").textContent="";
+  } else {
+    publish({t:"numguess", v:v, n:S.me});
+    $("#num-done").style.display="block"; $("#num-guess-box").style.display="none";
+    $("#num-result").textContent="بعتناه — مستنيين "+S.partner;
+    $("#num-detail").textContent="";
+    checkNumResult();
+  }
+};
+function checkNumResult(){
+  if(S.num.guess==null || S.num.theirGuess==null) return;
+  const mineRight = S.num.theirGuess===S.num.mine;
+  const theirRight = S.num.guess===S.num.theirs;
+  S.gameScore.num = (mineRight?1:0)+(theirRight?1:0);
+  $("#num-result").textContent = (theirRight?"جبت رقمه ✅":"ماجبتوش ❌") + " · " + (mineRight?"هو جاب رقمك ✅":"هو ماجابش رقمك ❌");
+  $("#num-detail").textContent = "رقمك: "+S.num.mine+" · رقمه: "+S.num.theirs;
+}
+
+/* ================================ النتيجة ================================ */
+function scoreQuiz(a,b){
+  let same=0; const diffs=[];
+  for(let i=0;i<QUESTIONS.length;i++){
+    if(a[i]===b[i]) same++; else diffs.push({i,q:QUESTIONS[i],mine:a[i],theirs:b[i]});
+  }
+  return {pct:Math.round(same/QUESTIONS.length*100), diffs};
+}
+function showResult(){
+  const a = isLocal()? S.p1 : S.quiz;
+  const b = isLocal()? S.p2 : S.partnerQuiz;
+  if(!b){ toast("لسه مستنيين شريكك"); return; }
+  const {pct,diffs}=scoreQuiz(a,b);
+  $("#score").innerHTML=pct+"<small>%</small>";
+  $("#verdict").textContent = pct>=85?"إنتوا شبه بعض أوي 😍":pct>=65?"متوافقين بشكل حلو 💜":
+    pct>=45?"فيه اختلافات حلوة تفاجئكم 🙂":"إنتوا مختلفين… وده مش وحش 😅";
+  $("#score-note").textContent="اتفقوا في "+(QUESTIONS.length-diffs.length)+" من "+QUESTIONS.length+" سؤال";
+  const box=$("#diffs"); box.innerHTML="";
+  if(!diffs.length) box.innerHTML='<div class="diff">مفيش اختلاف واحد. جاوبتوا نفس الإجابات كلها 🤯</div>';
+  diffs.forEach(d=>{
+    const qt = d.q.k==="self"?d.q.t : (d.q.k==="scene"?d.q.t:d.q.g);
+    const el=document.createElement("div"); el.className="diff";
+    el.innerHTML="<b>"+esc(qt)+"</b><span>"+esc(d.q.o[d.mine]||"—")+" · مقابل · "+esc(d.q.o[d.theirs]||"—")+"</span>";
+    box.appendChild(el);
+  });
+  const g=S.gameScore;
+  $("#game-summary").innerHTML =
+    "مين الأكثر احتمالاً: اتفقتوا في <b>"+g.likely+"</b> من "+LIKELY.length+"<br>"+
+    "حقيقتان وكذبة: "+(g.lie?"لقى الكذبة 🎯":"مالقاهاش")+"<br>"+
+    "خمّن الرقم: "+g.num+" إجابة صح";
+  show("result");
+  if(pct>=65) confetti();
+}
+
+/* ================================ أونلاين ================================ */
+function connect(){
+  return new Promise((res,rej)=>{
+    if(S.client && S.client.connected) return res(S.client);
+    const id="kblz_"+Math.random().toString(16).slice(2,10);
+    S.client=mqtt.connect("wss://broker.emqx.io:8084/mqtt",{clientId:id,keepalive:30,clean:true,connectTimeout:8000,reconnectPeriod:0});
+    let done=false;
+    S.client.on("connect",()=>{ if(!done){done=true;res(S.client);} });
+    S.client.on("error",()=>{ if(!done){done=true;rej(new Error("net"));} });
+    setTimeout(()=>{ if(!done){done=true;rej(new Error("timeout"));} },9000);
+  });
+}
+function publish(o){ if(S.client && S.topic) S.client.publish(S.topic, JSON.stringify(o)); }
+function listen(){
+  S.client.on("message",(t,pl)=>{
+    let m; try{ m=JSON.parse(pl.toString()); }catch(e){ return; }
+    if(!m||!m.t) return;
+    if(m.t==="join"&&S.role==="host"){
+      S.partner=m.n||"شريكك"; publish({t:"here",n:S.me});
+      $("#lobby-state").textContent="شريكك دخل: "+S.partner; $("#lobby-state").classList.remove("wait");
+      setTimeout(()=>{ S.idx=0; show("quiz"); renderQuiz(); },700);
+    }
+    if(m.t==="here"&&S.role==="guest"){
+      S.partner=m.n||"شريكك"; S.idx=0; show("quiz"); renderQuiz();
+    }
+    if(m.t==="quiz"){ S.partnerQuiz=m.a||[]; if(S.quiz.length===QUESTIONS.length) startGames(); }
+    if(m.t==="likely"){ S.partnerLikely=m.a||[]; if(S.likely.length===LIKELY.length) finishLikely(S.likely,S.partnerLikely); }
+    if(m.t==="lie"){ S.lie.theirs=m.v; if(S.lie.mine) renderLieGuess(); }
+    if(m.t==="lieguess"){ if(S.lie.mine){ S.lie.mine.guess=m.v; S.lie.theirs={t:S.lie.mine.t,lie:S.lie.mine.lie,guess:m.v}; showLieResult(); } }
+    if(m.t==="num"){ S.num.theirs=m.v; renderNum(); }
+    if(m.t==="numguess"){ S.num.theirGuess=m.v; checkNumResult(); }
+  });
+}
+async function host(){
+  S.mode="online"; S.role="host"; S.me=($("#my-name").value||"").trim()||"الشريك";
+  S.room=roomCode(); S.topic="kblz/v1/"+S.room;
+  $("#room-code").textContent=S.room; show("lobby");
+  try{ await connect(); S.client.subscribe(S.topic); listen(); }
+  catch(e){ toast("مش قادرين نوصل للشبكة — جرّب تاني"); }
+}
+async function joinRoom(){
+  S.mode="online"; S.role="guest"; S.me=($("#my-name").value||"").trim()||"الشريك";
+  const c=($("#join-code").value||"").trim().toUpperCase();
+  if(c.length<4){ toast("الكود ناقص"); return; }
+  S.room=c; S.topic="kblz/v1/"+c;
+  $("#wait-title").textContent="بندخل الغرفة…"; $("#wait-sub").textContent="لحظة واحدة"; show("wait");
+  try{
+    await connect(); S.client.subscribe(S.topic); listen(); publish({t:"join",n:S.me});
+    setTimeout(()=>{ if(!S.partnerQuiz && $("#s-wait").classList.contains("on")){
+      $("#wait-title").textContent="مفيش رد من الغرفة";
+      $("#wait-sub").textContent="اتأكد إن الكود صح وإن شريكك فاتح اللعبة"; } },7000);
+  }catch(e){ toast("مش قادرين نوصل للشبكة — جرّب تاني"); }
+}
+
+/* ================================ الانتقالات ================================ */
+function startGames(){
+  S.gameScore={likely:0,lie:0,num:0};
+  show("games");
+}
+$("#go-online").onclick=()=>show("mode");
+$("#go-local").onclick=()=>{
+  S.mode="local"; S.turn=1; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null;
+  S.lkTurn=1; S.lkIdx=0; S.lk1=[]; S.lk2=[]; S.partnerLikely=null;
+  S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null};
+  S.gameScore={likely:0,lie:0,num:0}; liePick=-1;
+  show("quiz"); renderQuiz();
+};
+$("#do-host").onclick=host;
+$("#do-join").onclick=()=>show("join");
+$("#do-join-now").onclick=joinRoom;
+$("#copy-code").onclick=async()=>{ try{ await navigator.clipboard.writeText(S.room); toast("اتنسخ ✅"); }
+  catch(e){ toast("الكود: "+S.room); } };
+$$("[data-back]").forEach(b=>b.onclick=()=>{ if(S.client){ S.client.end(true); S.client=null; } show("home"); });
+$("#g-likely").onclick=()=>{
+  if(isLocal()){ S.lkTurn=1; S.lkIdx=0; S.lk1=[]; S.lk2=[]; }
+  else if(!S.partnerQuiz){ toast("لسه مستنيين شريكك يخلص الأسئلة"); return; }
+  show("likely"); renderLikely();
+};
+$("#g-lie").onclick=()=>{
+  $("#lie-write").style.display="block"; $("#lie-guess").style.display="none"; $("#lie-done").style.display="none";
+  show("lie");
+};
+$("#g-num").onclick=()=>{
+  if(isLocal()){ S.num.mine=1+Math.floor(Math.random()*50); S.num.theirs=1+Math.floor(Math.random()*50);
+    S.num.guess=null; S.num.theirGuess=null; }
+  $("#num-done").style.display="none"; $("#num-guess-box").style.display="block";
+  show("num"); startNum();
+};
+$("#lie-back").onclick=()=>show("games");
+$("#num-back").onclick=()=>show("games");
+$("#to-result").onclick=()=>{
+  if(isLocal() && S.p1.length && S.p2.length) return showResult();
+  if(!isLocal() && S.partnerQuiz) return showResult();
+  toast("لسه محتاجين الجولة تكتمل");
+};
+$("#again").onclick=()=>{
+  S.quiz=[]; S.idx=0; S.p1=[]; S.p2=[]; S.partnerQuiz=null; S.turn=1;
+  S.likely=[]; S.partnerLikely=null; S.lkIdx=0; S.lkTurn=1; S.lk1=[]; S.lk2=[];
+  S.lie={mine:null,theirs:null}; S.num={mine:null,theirs:null,guess:null,theirGuess:null};
+  S.gameScore={likely:0,lie:0,num:0}; liePick=-1;
+  if(isLocal()){ show("quiz"); renderQuiz(); } else { show("home"); }
+};
+$("#to-home").onclick=()=>{ if(S.client){ S.client.end(true); S.client=null; } show("home"); };
+})();
+</script>
+</body>
+</html>
