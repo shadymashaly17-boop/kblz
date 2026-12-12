@@ -49,6 +49,14 @@
   .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px;font-size:29px;font-weight:800}
   .brand .heart{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--purple));
     display:grid;place-items:center;font-size:17px;box-shadow:0 8px 24px rgba(255,92,138,.35)}
+  .home-guide{display:grid;gap:5px}
+  .home-guide strong{font-size:18px;line-height:1.55;color:var(--ink);font-weight:800}
+  .home-preview{padding:14px}
+  .home-preview h2{font-size:17px;margin-bottom:7px}
+  .home-preview h2:not(:first-child){margin-top:11px}
+  .preview-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0;padding:0;list-style:none}
+  .preview-list li{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:11px;padding:5px 8px;display:flex;gap:5px;align-items:center;font-size:14px;font-weight:700;line-height:1.4;color:var(--ink)}
+  .preview-list li span[aria-hidden]{flex:none;font-size:13px}
   .home-version{margin:5px 0 0;text-align:center;color:var(--muted);font-size:11px;line-height:1.55}
   .tag{text-align:center;color:var(--muted);font-size:13.5px;margin:2px 0 16px}
   .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
@@ -162,18 +170,35 @@
   <div class="tag">أسئلة وألعاب للاتنين — أونلاين بكود، أو على موبايل واحد</div>
 
   <section class="screen on" id="s-home">
-    <div class="guide">دي لعبة الاتنين: تسألوا بعض، وتلعبوا ألعاب، وتشوفوا نسبة توافقكم في الآخر. اختار تبدأوا أونلاين بكود، أو على موبايل واحد.</div>
+    <div class="guide home-guide"><strong>٣٥ سؤال في ٧ أقسام · ٦ ألعاب</strong><span>اختاروا تبدأوا أونلاين بكود أو على موبايل واحد. كل جولة فيها ١٤ سؤال، وفي الآخر هتشوفوا نسبة توافقكم.</span></div>
     <div class="card stack">
       <button class="tile" id="go-online"><span class="ico">🔗</span><span><b>لاعبوا بعض أونلاين</b><span>واحد يعمل غرفة ويطلع كود</span></span></button>
       <button class="tile" id="go-local"><span class="ico">📱</span><span><b>على موبايل واحد</b><span>تبادلوا الجهاز، نفس الأسئلة والألعاب</span></span></button>
     </div>
-    <div class="card">
-      <h3 style="font-size:16px;margin-bottom:6px">الجولة فيها</h3>
-      <div class="hint" style="text-align:right;margin:0">٩ أسئلة (عن شريكك · عامة · مواقف) وبعدها ٣ ألعاب: مين الأكثر احتمالاً، حقيقتان وكذبة، خمّن الرقم — وفي الآخر نسبة توافقكم وفين اختلفتوا.</div>
+    <div class="card home-preview">
+      <h2 id="home-preview-0">أقسام الأسئلة</h2>
+      <ul class="preview-list" role="list" aria-labelledby="home-preview-0">
+        <li><span aria-hidden="true">💞</span><span>عن الشريك</span></li>
+        <li><span aria-hidden="true">💬</span><span>كلام عام</span></li>
+        <li><span aria-hidden="true">🎬</span><span>مواقف</span></li>
+        <li><span aria-hidden="true">🫱</span><span>صراحة</span></li>
+        <li><span aria-hidden="true">📸</span><span>ذكريات</span></li>
+        <li><span aria-hidden="true">🌙</span><span>أحلام ومستقبل</span></li>
+        <li><span aria-hidden="true">🔥</span><span>جرأة محترمة</span></li>
+      </ul>
+      <h2 id="home-preview-1">الألعاب</h2>
+      <ul class="preview-list" role="list" aria-labelledby="home-preview-1">
+        <li><span aria-hidden="true">🤷</span><span>لو خيروك</span></li>
+        <li><span aria-hidden="true">🥤</span><span>كوبين: توكسيك ولا نورمال</span></li>
+        <li><span aria-hidden="true">🔤</span><span>تحدي الحروف</span></li>
+        <li><span aria-hidden="true">🤔</span><span>مين الأكثر احتمالاً</span></li>
+        <li><span aria-hidden="true">🎭</span><span>حقيقتان وكذبة</span></li>
+        <li><span aria-hidden="true">🔢</span><span>خمّن الرقم</span></li>
+      </ul>
     </div>
     <div class="spacer"></div>
     <div class="foot">مجاني · مفيش تسجيل · مفيش بيانات بتتحفظ على سيرفر</div>
-    <p class="home-version" id="home-version">الإصدار ١٩ · آخر تحديث: <time datetime="2026-12-12">١٢ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٢٠ · آخر تحديث: <time datetime="2026-12-12">١٢ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-mode">
