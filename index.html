@@ -87,7 +87,7 @@
     font-size:14px;color:#d8cff5;margin:2px 0 14px;line-height:1.75}
   .netbar{display:flex;align-items:center;gap:8px;justify-content:space-between;background:rgba(255,120,120,.14);
     border:1px solid rgba(255,120,120,.45);color:#ffd9d9;border-radius:14px;padding:9px 12px;font-size:13.5px;margin-bottom:10px}
-  .netbar button{background:#ff5c8a;border:0;color:#fff;font:inherit;font-weight:800;font-size:13px;padding:7px 12px;border-radius:11px}
+  .netbar button{background:#ff5c8a;border:0;color:#fff;font:inherit;font-weight:800;font-size:13px;padding:7px 12px;border-radius:11px;white-space:nowrap;flex:0 0 auto}
   .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
   .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(61,220,151,.15);color:var(--mint);
     padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
@@ -141,7 +141,7 @@
     <div class="card stack">
       <h3>الغرفة جاهزة</h3>
       <div class="code" id="room-code">·····</div>
-      <div class="hint">ابعت الكود ده لشريكك يدخله من لعبة عنده على موبايله</div>
+      <div class="hint" id="lobby-hint">ابعت الكود ده لشريكك يدخله من لعبة عنده على موبايله</div>
       <div style="text-align:center;margin-top:4px"><span class="badge wait" id="lobby-state">مستنيين شريكك…</span></div>
       <button class="btn ghost small" id="copy-code">انسخ الكود</button>
       <button class="btn ghost small" data-back>إلغاء</button>
@@ -566,6 +566,12 @@ function netbar(text, retry){
 
 function updateNetState(){
   const on=isOnline();
+  const codeEl=$("#room-code");
+  if(codeEl) codeEl.style.opacity = on ? "1" : ".4";
+  const sendHint=$("#lobby-hint");
+  if(sendHint) sendHint.textContent = on
+    ? "ابعت الكود ده لشريكك يدخله من لعبة عنده على موبايله"
+    : "الكود هيبقى شغال أول ما الاتصال يقوم — مش ابعته دلوقتي";
   if(S.role && !on && (S.topic||S.mode==="online")){
     netbar("مش متوصل بالسيرفر — الكود مش شغال لحد ما الاتصال يرجع", true);
     if($("#lobby-state") && $("#s-lobby").classList.contains("on")){
