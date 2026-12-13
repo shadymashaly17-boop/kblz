@@ -365,7 +365,7 @@
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٦١</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٦٢</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -411,7 +411,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٦١ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٦٢ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -632,6 +632,16 @@
   .soloh{font-size:13px;font-weight:800;color:#e9e2ff;margin-bottom:8px;text-align:center}
   .levels{display:flex;gap:8px;justify-content:center}
   .levels .btn{flex:1}
+  .memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 0}
+  .memcard{aspect-ratio:1/1;border:0;border-radius:14px;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#3a2c5e,#2a2044);color:#c9bfe6;box-shadow:0 3px 10px rgba(0,0,0,.28);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+  .memcard.open{background:linear-gradient(160deg,#fff,#efe9ff);color:#22143a}
+  .memcard.done{background:linear-gradient(160deg,#22c55e,#0ea5e9);opacity:.85}
+  .dgtbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.06);border-radius:20px;padding:16px;margin:8px 0}
+  .dgtrange{font-size:20px;font-weight:900;color:#fff}
+  .dgtlast{font-size:15px;color:#cfc7e6;text-align:center}
+  .dgtlog{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;font-size:12px;color:#bdb4d6}
+  .dgtrow{display:flex;gap:8px;width:100%}
+  .dgtrow input{flex:1}
   .ldhelp{border:0;background:rgba(255,255,255,.1);color:#e9e2ff;border-radius:11px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;margin:4px 0 0}
   .ldnet{font-size:12px;text-align:center;margin-top:8px;border-radius:999px;padding:5px 10px;display:inline-block;width:auto;align-self:center}
   .ldnet.ok{color:#8ef0c4;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
@@ -676,6 +686,18 @@
     <div class="who"><span>أونو</span><span id="uno-info"></span></div>
     <div class="card" id="uno-root" style="flex:1"></div>
     <div id="uno-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+  </section>
+
+  <section class="screen" id="s-mem" style="position:relative">
+    <div class="who"><span>تحدي الذاكرة</span><span id="mem-info"></span></div>
+    <div class="card" id="mem-root" style="flex:1;display:flex;flex-direction:column"></div>
+    <div id="mem-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+  </section>
+
+  <section class="screen" id="s-dgt" style="position:relative">
+    <div class="who"><span>أسئلة وأرقام</span><span id="dgt-info"></span></div>
+    <div class="card" id="dgt-root" style="flex:1;display:flex;flex-direction:column"></div>
+    <div id="dgt-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
   </section>
 
   <section class="screen" id="s-fast" style="position:relative">
