@@ -370,7 +370,7 @@
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٥٤</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٥٥</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -384,6 +384,7 @@
   <section class="screen on" id="s-home">
     <button class="btn ghost small" id="resume-online" type="button" hidden>كمّل الجولة المحفوظة</button>
     <button class="btn ghost small" id="resume-host" type="button" hidden>ارجع لغرفتك المفتوحة</button>
+    <button class="btn ghost small" id="resume-ludo" type="button" hidden>ارجع للجولة</button>
     <div class="card hero"><div class="hero-copy"><p class="kicker">لعبة للاتنين</p><h1>عارفين بعض<br>قد إيه؟</h1><p class="home-count">٢٨٠ سؤال في ٧ أقسام · ٦ ألعاب</p></div><svg class="hero-art" viewBox="0 0 180 170" aria-hidden="true" focusable="false"><defs><linearGradient id="heart-satin" x1="0" x2="1" y2="1"><stop stop-color="#fff0d2"/><stop offset=".46" stop-color="#f6a8c9"/><stop offset="1" stop-color="#a591ff"/></linearGradient><linearGradient id="heart-glass"><stop stop-color="#ffb5d270"/><stop offset="1" stop-color="#b5afff20"/></linearGradient></defs><circle cx="94" cy="85" r="66" fill="none" stroke="#f4d7ef" opacity=".23"/><circle cx="94" cy="85" r="55" fill="none" stroke="#f4d7ef" stroke-dasharray="3 5" opacity=".37"/><ellipse cx="94" cy="86" rx="82" ry="49" fill="none" stroke="#ffe0e8" opacity=".45" transform="rotate(-28 94 86)"/><path d="M96 124 45 78C20 47 60 19 83 49l10 12 10-13c26-31 65-2 38 30z" fill="url(#heart-glass)" stroke="#ffe5f5" stroke-width="2" opacity=".81" transform="rotate(-15 94 75)"/><path d="M93 132 49 90C30 67 62 43 81 64l12 14 12-14c19-21 51 2 32 26z" fill="url(#heart-satin)" stroke="#fff1f7" stroke-width="2"/><path d="m150 37 4 9 9 4-9 4-4 9-4-9-9-4 9-4zm-114 73 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe8c9"/><circle cx="137" cy="130" r="3" fill="#c0ffef"/><circle cx="53" cy="32" r="2.5" fill="#ffd5ed"/></svg></div>
     <div class="guide home-guide">اختاروا تبدأوا أونلاين بكود، أو على موبايل واحد، أو لعب جماعي لـ ٦. كل جولة فيها ١٤ سؤال (١٠ في الجماعي)، وفي الآخر تشوفوا نسبة توافقكم.</div>
     <div class="mode-grid">
@@ -415,7 +416,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٥٤ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٥٥ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -592,6 +593,7 @@
   @keyframes ldtumble{0%{transform:translateY(0) rotate(0) scale(1)}12%{transform:translateY(-26px) rotate(95deg) scale(1.15)}25%{transform:translateY(5px) rotate(190deg) scale(.9)}40%{transform:translateY(-20px) rotate(280deg) scale(1.12)}55%{transform:translateY(3px) rotate(370deg) scale(.93)}70%{transform:translateY(-12px) rotate(450deg) scale(1.07)}85%{transform:translateY(0) rotate(510deg) scale(.98)}100%{transform:translateY(0) rotate(540deg) scale(1)}}
   .ldcol{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:4px}
   .ldlast{font-size:12.5px;color:#cfc7e6;text-align:center}
+  .ldhelp{border:0;background:rgba(255,255,255,.1);color:#e9e2ff;border-radius:11px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;margin:4px 0 0}
   .ldnet{font-size:12px;text-align:center;margin-top:8px;border-radius:999px;padding:5px 10px;display:inline-block;width:auto;align-self:center}
   .ldnet.ok{color:#8ef0c4;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
   .ldnet.bad{color:#ffb3c7;background:rgba(255,92,138,.14);border:1px solid rgba(255,92,138,.4)}
