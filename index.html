@@ -365,7 +365,7 @@
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٦٠</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٦١</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -411,7 +411,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٦٠ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٦١ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -481,6 +481,14 @@
       <div id="gs-joinbox" hidden>
         <input id="gs-code" maxlength="5" placeholder="الكود" autocapitalize="characters" inputmode="text" spellcheck="false" dir="ltr">
         <button class="btn" id="gs-join" type="button">يلا ندخل</button>
+      </div>
+      <div class="solobox">
+        <div class="soloh">العب لوحدك ضد الكمبيوتر</div>
+        <div class="levels" id="solo-levels">
+          <button class="btn ghost small" type="button" data-lvl="0">سهل</button>
+          <button class="btn ghost small" type="button" data-lvl="1">متوسط</button>
+          <button class="btn ghost small" type="button" data-lvl="2">صعب</button>
+        </div>
       </div>
     </div>
     <div class="spacer"></div>
@@ -620,6 +628,10 @@
   .aimzone{position:absolute;top:0;bottom:0;background:rgba(61,220,151,.35);border-left:2px solid #3ddc97;border-right:2px solid #3ddc97}
   .aimmark{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;border-radius:6px;background:#ff2f86;box-shadow:0 0 14px rgba(255,47,134,.9)}
   .aimgo{font-size:26px;font-weight:900;color:#fff}
+  .solobox{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+  .soloh{font-size:13px;font-weight:800;color:#e9e2ff;margin-bottom:8px;text-align:center}
+  .levels{display:flex;gap:8px;justify-content:center}
+  .levels .btn{flex:1}
   .ldhelp{border:0;background:rgba(255,255,255,.1);color:#e9e2ff;border-radius:11px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;margin:4px 0 0}
   .ldnet{font-size:12px;text-align:center;margin-top:8px;border-radius:999px;padding:5px 10px;display:inline-block;width:auto;align-self:center}
   .ldnet.ok{color:#8ef0c4;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
