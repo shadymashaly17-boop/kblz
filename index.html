@@ -365,7 +365,7 @@
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٥٩</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٦٠</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -411,7 +411,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٥٩ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٦٠ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -601,6 +601,25 @@
   .dtile.onboard{width:56px;height:32px;border-color:rgba(255,255,255,.18)}
   .dtile.onboard.l{border-color:#3ddc97}
   .dtile.onboard.r{border-color:#7bdff2}
+  .fameta{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:800;color:#e9e2ff;margin-bottom:2px}
+  .fap{padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.08)}
+  .fap.me{background:rgba(255,64,150,.35);box-shadow:0 0 0 2px rgba(255,64,150,.5) inset}
+  .fadash{opacity:.5}
+  .faround{text-align:center;font-size:12px;color:#bdb4d6;margin:4px 0 10px}
+  .fabig{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22px;min-height:210px;gap:8px}
+  .fabig.idle{background:rgba(255,255,255,.06)}
+  .fabig.wait{background:rgba(255,255,255,.10)}
+  .fabig.go{background:linear-gradient(160deg,#ff2f86,#ff7a3d);box-shadow:0 0 0 4px rgba(255,255,255,.18) inset}
+  .fabig.win{background:linear-gradient(160deg,#22c55e,#0ea5e9)}
+  .faemoji{font-size:52px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+  .fahint{font-size:17px;font-weight:800;color:#fff;text-align:center}
+  .fahit{font-size:44px;font-weight:900;color:#fff;letter-spacing:1px}
+  .falast{text-align:center;font-size:13px;color:#cfc7e6;margin:10px 0 0;min-height:18px}
+  .aimwrap{display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center;flex:1;padding:10px 0}
+  .aimtrack{position:relative;width:100%;height:64px;border-radius:16px;background:rgba(255,255,255,.08);overflow:hidden}
+  .aimzone{position:absolute;top:0;bottom:0;background:rgba(61,220,151,.35);border-left:2px solid #3ddc97;border-right:2px solid #3ddc97}
+  .aimmark{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;border-radius:6px;background:#ff2f86;box-shadow:0 0 14px rgba(255,47,134,.9)}
+  .aimgo{font-size:26px;font-weight:900;color:#fff}
   .ldhelp{border:0;background:rgba(255,255,255,.1);color:#e9e2ff;border-radius:11px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;margin:4px 0 0}
   .ldnet{font-size:12px;text-align:center;margin-top:8px;border-radius:999px;padding:5px 10px;display:inline-block;width:auto;align-self:center}
   .ldnet.ok{color:#8ef0c4;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
@@ -645,6 +664,18 @@
     <div class="who"><span>أونو</span><span id="uno-info"></span></div>
     <div class="card" id="uno-root" style="flex:1"></div>
     <div id="uno-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+  </section>
+
+  <section class="screen" id="s-fast" style="position:relative">
+    <div class="who"><span>مين الأسرع</span><span id="fast-info"></span></div>
+    <div class="card" id="fast-root" style="flex:1;display:flex;flex-direction:column"></div>
+    <div id="fast-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+  </section>
+
+  <section class="screen" id="s-aim" style="position:relative">
+    <div class="who"><span>تحدي الدقة</span><span id="aim-info"></span></div>
+    <div class="card" id="aim-root" style="flex:1;display:flex;flex-direction:column"></div>
+    <div id="aim-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
   </section>
 
   <section class="screen" id="s-domino" style="position:relative">
