@@ -2,6 +2,6 @@
   "redirects": [
     { "source": "/kblz", "destination": "/", "permanent": false },
     { "source": "/kblz/:path*", "destination": "/", "permanent": false },
-    { "source": "/:seg((?!app\\.js$|sw\\.js$|index\\.html$|manifest\\.webmanifest$|mqtt-local\\.js$|.*\\..*).*)", "destination": "/", "permanent": false }
+    { "source": "/:seg((?!app\\.js$|sw\\.js$|index\\.html$|manifest\\.webmanifest$|mqtt-local\\.js$|.*\\..*).+)", "destination": "/", "permanent": false }
   ]
 }
