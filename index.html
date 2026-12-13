@@ -365,7 +365,7 @@
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٥٧</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٥٨</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -411,7 +411,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٥٧ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٥٨ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -588,6 +588,19 @@
   @keyframes ldtumble{0%{transform:translateY(0) rotate(0) scale(1)}12%{transform:translateY(-26px) rotate(95deg) scale(1.15)}25%{transform:translateY(5px) rotate(190deg) scale(.9)}40%{transform:translateY(-20px) rotate(280deg) scale(1.12)}55%{transform:translateY(3px) rotate(370deg) scale(.93)}70%{transform:translateY(-12px) rotate(450deg) scale(1.07)}85%{transform:translateY(0) rotate(510deg) scale(.98)}100%{transform:translateY(0) rotate(540deg) scale(1)}}
   .ldcol{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:4px}
   .ldlast{font-size:12.5px;color:#cfc7e6;text-align:center}
+  .dlast{font-size:14px;font-weight:700;color:#e9e2ff;margin:2px 0 6px;text-align:center}
+  .dmeta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#cfc7e6;margin-bottom:8px}
+  .dboard{display:flex;gap:6px;overflow-x:auto;padding:8px 4px 10px;min-height:76px;align-items:center}
+  .dhint{font-size:13px;color:#bdb4d6}
+  .dhand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:6px 2px 4px}
+  .dtile{width:62px;height:36px;border-radius:9px;background:linear-gradient(160deg,#fff,#efe9ff);border:3px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 10px rgba(0,0,0,.3);flex:0 0 auto}
+  .dtile i{width:2px;height:22px;background:rgba(40,20,60,.35);border-radius:2px}
+  .dtile .dp{font-size:15px;font-weight:800;color:#22143a;min-width:14px;text-align:center}
+  .dtile.ok{border-color:#3ddc97}
+  .dtile.bad{opacity:.55}
+  .dtile.onboard{width:56px;height:32px;border-color:rgba(255,255,255,.18)}
+  .dtile.onboard.l{border-color:#3ddc97}
+  .dtile.onboard.r{border-color:#7bdff2}
   .ldhelp{border:0;background:rgba(255,255,255,.1);color:#e9e2ff;border-radius:11px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;margin:4px 0 0}
   .ldnet{font-size:12px;text-align:center;margin-top:8px;border-radius:999px;padding:5px 10px;display:inline-block;width:auto;align-self:center}
   .ldnet.ok{color:#8ef0c4;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
@@ -632,6 +645,12 @@
     <div class="who"><span>أونو</span><span id="uno-info"></span></div>
     <div class="card" id="uno-root" style="flex:1"></div>
     <div id="uno-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+  </section>
+
+  <section class="screen" id="s-domino" style="position:relative">
+    <div class="who"><span>دومينو</span><span id="domino-info"></span></div>
+    <div class="card" id="domino-root" style="flex:1"></div>
+    <div id="domino-act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
   </section>
 
   <section class="screen" id="s-ludo" style="position:relative">
