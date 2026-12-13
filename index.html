@@ -253,7 +253,7 @@
   .sheet-in{width:100%;max-width:420px;background:linear-gradient(180deg,var(--card),var(--card2));
     border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
   .sheet-in .title{font-size:15px;color:var(--muted);text-align:center;margin-bottom:2px}
-  .buildline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#bdb4d6}
+  .buildline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);font-size:12px;color:#cfc7e6}
   .buildline button{border:0;background:rgba(255,255,255,.1);color:#efe9ff;border-radius:10px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:700}
   #resume-online{margin-bottom:9px} #netbar:not(:has(button)){padding:5px 10px;font-size:12px}
   .net-actions{display:flex;flex-wrap:wrap;gap:6px}.netbar:has(#net-continue){flex-wrap:wrap}
@@ -370,11 +370,11 @@
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
+      <div class="buildline"><span id="build-line">الإصدار ٥٤</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
       <button class="btn ghost" id="nav-close" type="button">كمّل زي ما إحنا</button>
-      <div class="buildline"><span id="build-line">الإصدار ٥٤</span><button id="nav-update" type="button">حدّث النسخة</button></div>
     </div>
   </div>
   <div class="brand"><span class="heart">♥</span> لمة</div>
