@@ -11,7 +11,7 @@ if(window.supabase)return Promise.resolve();
 if(window.__sbJob)return window.__sbJob;
 window.__sbJob=new Promise((res,rej)=>{
 const s=document.createElement("script");
-s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
 s.onload=()=>res(); s.onerror=()=>{ window.__sbJob=null; rej(new Error("sb load")); };
 document.head.appendChild(s);
 });
