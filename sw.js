@@ -1,4 +1,4 @@
-const CACHE='kblz-shell-v46';
+const CACHE='kblz-shell-v47';
 const root=new URL('./',self.registration.scope);
 const assets=['./','./app.js','./manifest.webmanifest','./mqtt-local.js'];
 self.addEventListener('install',event=>{
