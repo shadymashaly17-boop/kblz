@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/kblz", "destination": "/", "permanent": false },
+    { "source": "/kblz/:path*", "destination": "/", "permanent": false }
+  ]
+}
