@@ -412,7 +412,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٤٦ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٤٧ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -556,6 +556,18 @@
   .ldmute{width:42px;height:42px;min-width:42px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
   .ldrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
   .lddice{width:auto;min-width:132px;padding:12px 18px}
+  .ldrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+  .lddiebox{display:flex;align-items:center;justify-content:center;padding-left:6px}
+  .die{width:76px;height:76px;border-radius:16px;background:linear-gradient(160deg,#fff,#e6e0f7);box-shadow:0 8px 20px rgba(0,0,0,.4);position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:11px;gap:2px}
+  .die .pip{width:10px;height:10px;border-radius:50%;background:#241a3d;margin:auto;opacity:0;transition:opacity .06s}
+  .die .pip.on{opacity:1}
+  .die .dnum{position:absolute;right:-9px;top:-11px;background:linear-gradient(135deg,#ff5c8a,#a855f7);color:#fff;font-weight:800;font-size:16px;line-height:1;border-radius:11px;padding:4px 8px;box-shadow:0 3px 8px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+  .die.rolling{animation:ldtumble .8s ease-in-out}
+  @keyframes ldtumble{0%{transform:translateY(0) rotate(0) scale(1)}20%{transform:translateY(-18px) rotate(130deg) scale(1.1)}45%{transform:translateY(3px) rotate(250deg) scale(.94)}70%{transform:translateY(-10px) rotate(340deg) scale(1.05)}100%{transform:translateY(0) rotate(360deg) scale(1)}}
+  .ldcol{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  .ldlast{font-size:12.5px;color:#cfc7e6;text-align:center}
+  .ldlast b{color:#fff;font-size:15px}
+
   .lddice.hot{animation:pulse 1.6s ease-in-out infinite}
   .dlog span{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 10px;font-size:12px}
   .numhead{position:sticky;top:0;z-index:5;background:#1c1436;padding:8px 10px 10px;margin:-2px -4px 4px;border-radius:0 0 14px 14px;box-shadow:0 10px 18px rgba(12,8,26,.55)}
