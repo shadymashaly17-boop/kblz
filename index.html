@@ -253,6 +253,8 @@
   .sheet-in{width:100%;max-width:420px;background:linear-gradient(180deg,var(--card),var(--card2));
     border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
   .sheet-in .title{font-size:15px;color:var(--muted);text-align:center;margin-bottom:2px}
+  .buildline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#bdb4d6}
+  .buildline button{border:0;background:rgba(255,255,255,.1);color:#efe9ff;border-radius:10px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:700}
   #resume-online{margin-bottom:9px} #netbar:not(:has(button)){padding:5px 10px;font-size:12px}
   .net-actions{display:flex;flex-wrap:wrap;gap:6px}.netbar:has(#net-continue){flex-wrap:wrap}
   .netbar button{background:#ff5c8a;border:0;color:#fff;font:inherit;font-weight:800;font-size:13px;padding:7px 12px;border-radius:11px;white-space:nowrap;flex:0 0 auto}
@@ -372,6 +374,7 @@
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
       <button class="btn ghost" id="nav-close" type="button">كمّل زي ما إحنا</button>
+      <div class="buildline"><span id="build-line">الإصدار ٥٤</span><button id="nav-update" type="button">حدّث النسخة</button></div>
     </div>
   </div>
   <div class="brand"><span class="heart">♥</span> لمة</div>
@@ -412,7 +415,7 @@
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٥٣ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٥٤ · آخر تحديث: <time datetime="2026-12-13">١٣ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -554,13 +557,14 @@
   .uturn{font-size:13px;font-weight:700;color:#e9e2ff;text-align:center;flex:1}
   .utop{position:relative}
   .ucol{position:absolute;bottom:-4px;right:-4px;width:16px;height:16px;border-radius:50%;border:2px solid #150e29}
-  .ucard{width:66px;height:96px;border-radius:12px;background:linear-gradient(160deg,#fff,#efe9ff);border:3px solid var(--uc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 14px rgba(0,0,0,.35);position:relative;flex:0 0 auto}
+  .ucard{width:60px;height:88px;border-radius:12px;background:linear-gradient(160deg,#fff,#efe9ff);border:3px solid var(--uc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 14px rgba(0,0,0,.35);position:relative;flex:0 0 auto}
   .ucard .ucv{font-size:26px;font-weight:800;color:#1a1330;line-height:1}
   .ucard .ucc{font-size:10px;color:#4a3f6b;font-weight:700}
   .ucard.top{width:78px;height:112px}
   .ucard.ok{box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.4)}
   .ucard.bad{opacity:.55;filter:saturate(.6)}
-  .uhand{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px}
+  .uhand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-content:flex-start;padding:8px 2px 10px;margin-top:auto}
+  .uwrap{display:flex;flex-direction:column;min-height:100%;height:100%}
   .ucounts{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#cfc7e6}
   .uhint{font-size:13px;color:#e9e2ff;font-weight:700}
   .urow{display:flex;justify-content:center;margin-bottom:4px}
