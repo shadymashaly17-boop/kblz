@@ -4,7 +4,7 @@
 const SB_URL=window.KBLZ_SB_URL||"";
 const SB_KEY=window.KBLZ_SB_KEY||"";
 if(!SB_URL||!SB_KEY)return;
-let SB=null, SBchan=null, SBtopic="", SBready=false, sbPeerTimer=null;
+let SB=null, SBchan=null, SBtopic="", SBready=false, sbPeerTimer=null, _myId="";
 
 function loadSb(){
 if(window.supabase)return Promise.resolve();
@@ -24,7 +24,7 @@ try{
 const st=SBchan.presenceState()||{};
 const now=Date.now();
 Object.keys(st).forEach(k=>{
-(st[k]||[]).forEach(p=>{ if(p&&p.id&&p.id!==MY_ID){ NET.peers[p.id]=now; } });
+(st[k]||[]).forEach(p=>{ if(p&&p.id&&p.id!==_myId){ if(window.__kblzPeers)window.__kblzPeers[p.id]=now; } });
 });
 }catch(e){}
 }
@@ -40,8 +40,10 @@ try{ await loadSb(); }catch(e){ return false; }
 if(!SB){ SB=window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:20}},auth:{persistSession:false}}); }
 if(SBchan){ try{ SB.removeChannel(SBchan); }catch(e){} SBchan=null; SBready=false; }
 SBtopic=topic;
-SBchan=SB.channel(name,{config:{broadcast:{self:false},presence:{key:MY_ID}}});
-SBchan.on("broadcast",{event:"msg"},(p)=>{ try{ if(p&&p.payload) onMsg(JSON.stringify(p.payload)); }catch(e){} });
+_myId=(window.__kblzMyId||('anon'+Math.random().toString(16).slice(2,8)));
+const _mid=_myId;
+SBchan=SB.channel(name,{config:{broadcast:{self:false},presence:{key:_mid}}});
+SBchan.on("broadcast",{event:"msg"},(p)=>{ try{ if(p&&p.payload&&window.__kblzOnMsg) window.__kblzOnMsg(JSON.stringify(p.payload)); }catch(e){} });
 SBchan.on("presence",{event:"sync"},sbPresenceSync);
 const ok=await new Promise(res=>{
 let done=false;
@@ -53,9 +55,9 @@ else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED"){ done=true; res(f
 setTimeout(()=>{ if(!done){ done=true; res(SBready); } },9000);
 });
 if(ok){
-try{ SBchan.track({id:MY_ID,name:S.me||"",at:Date.now()}); }catch(e){}
+try{ SBchan.track({id:_mid,name:(window.__kblz&&window.__kblz.me)||"",at:Date.now()}); }catch(e){}
 if(sbPeerTimer)clearInterval(sbPeerTimer);
-sbPeerTimer=setInterval(()=>{ try{ if(SBchan&&SBready)SBchan.track({id:MY_ID,name:S.me||"",at:Date.now()}); }catch(e){} },12000);
+sbPeerTimer=setInterval(()=>{ try{ if(SBchan&&SBready)SBchan.track({id:_mid,name:"",at:Date.now()}); }catch(e){} },12000);
 }
 return ok;
 };
