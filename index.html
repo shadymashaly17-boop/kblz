@@ -448,18 +448,28 @@
 .dwword{font-size:26px;font-weight:900;color:#fff;letter-spacing:1px}
 .dwhint{font-size:12.5px;color:#cfc7e6}
 .dcanvas{width:100%;height:46vh!important;min-height:260px;border-radius:16px;touch-action:none}
-#s-domino{display:flex;flex-direction:column}
-#domino-root{display:flex;flex-direction:column;flex:1;min-height:0}
-#domino-board{flex:1;min-height:170px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:6px;padding:8px 0}
-#domino-hand{margin-top:auto}
+#domino-board{min-height:92px}
+#s-domino{padding-bottom:6px}
 .dend{display:flex;flex-direction:column;gap:4px;align-items:center;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.45);border-radius:16px;padding:12px;margin:6px 0 10px}
 .dend b{font-size:19px;color:#fff}
 .dend span{font-size:13px;color:#d8f7e8;text-align:center}
 .whohelp{margin-inline-start:8px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .who{align-items:center}
-#s-uno{display:flex;flex-direction:column}
-#uno-root{flex:1;display:flex;flex-direction:column;min-height:0}
+#s-uno.on{display:flex;flex-direction:column}
+#s-uno #uno-root{flex:1;display:flex;flex-direction:column;min-height:0}
 #uno-act{margin-top:auto}
+.dtile{width:66px;height:42px;background:linear-gradient(160deg,#fdfbf6,#e9e2d4);border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 5px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 5px;flex:0 0 auto}
+.dtile .dhalf{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1px;width:24px;height:24px}
+.dtile .pip{width:5px;height:5px;border-radius:50%;background:transparent;align-self:center;justify-self:center}
+.dtile .pip.on{background:#1d1430}
+.dtile i{width:2px;height:28px;background:rgba(40,20,60,.28);border-radius:2px}
+.dtile.onboard{width:66px;height:42px}
+.dtile.bad{opacity:.55}
+.dhand .dtile{width:60px!important;height:38px!important;padding:2px 4px}
+.dhand .dtile .dhalf{width:21px;height:21px}
+.dhand .dtile .pip{width:4.5px;height:4.5px}
+.dhand .dtile i{height:24px}
+.dhand.scrollhint{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 </style>
 </head>
 <body>
