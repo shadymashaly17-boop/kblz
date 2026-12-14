@@ -447,8 +447,7 @@
 .dwlab{font-size:13px;color:#ffd9ea;font-weight:700}
 .dwword{font-size:26px;font-weight:900;color:#fff;letter-spacing:1px}
 .dwhint{font-size:12.5px;color:#cfc7e6}
-.dcanvas{width:100%;height:46vh!important;min-height:260px;border-radius:16px;touch-action:none}
-#s-domino{padding-bottom:6px}
+.dcanvas{width:100%;height:34vh!important;min-height:210px;border-radius:16px;touch-action:none}
 #s-domino .card{padding:12px}
 .dboard{min-height:118px;max-height:34vh;overflow:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 8px;justify-content:center}
 .dhand{margin-top:10px;padding:6px 2px 2px}
@@ -485,6 +484,10 @@
 .dboard{align-items:center}
 .dtiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;flex:1;min-width:0}
 .dside{flex:0 0 auto;min-width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+/* كل شاشة لازم تسيب مساحة لشريط التابات السفلي */
+section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+#s-domino.on .card{margin-bottom:0}
+#s-draw.on .card{margin-bottom:0}
 </style>
 </head>
 <body>
