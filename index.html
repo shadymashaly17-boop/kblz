@@ -504,6 +504,11 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 .pwword{font-size:30px;font-weight:900;color:#fff;letter-spacing:1px}
 .pwforbid{font-size:12.5px;color:#ffd9ea;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
 .pwforbid i{font-style:normal;background:rgba(211,47,47,.22);border:1px solid rgba(211,47,47,.6);color:#ffd9ea;border-radius:999px;padding:3px 9px;font-weight:700}
+.micbtn.live{background:linear-gradient(180deg,#ff5f9e,#d92a6b)!important;color:#fff!important;animation:micpulse 1.05s infinite}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,95,158,.55)}50%{box-shadow:0 0 0 11px rgba(255,95,158,0)}}
+.micmsg{display:none;font-size:12.5px;line-height:1.5;color:#ffd9ea;margin-top:6px;text-align:center}
+.micmsg.on{display:block}
+.micmsg.bad{color:#ffd0d0}
 </style>
 </head>
 <body>
@@ -514,7 +519,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٦٤</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٦٥</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -560,7 +565,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٦٤ · آخر تحديث: <time datetime="2026-12-14">١٤ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٦٥ · آخر تحديث: <time datetime="2026-12-14">١٤ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
