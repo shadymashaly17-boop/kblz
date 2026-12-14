@@ -434,9 +434,11 @@
 .uhand .ucard .uc-corner.br{bottom:3px;right:4px}
 .ucard.bad{opacity:1!important;filter:none!important}
 .ucard.ok{transform:translateY(-10px)}
-.uhand{justify-content:center!important;padding-left:0!important;padding-right:0!important}
-.uhand .ucard{width:48px!important;height:72px!important}
-.uhand .ucard .uc-big{font-size:21px!important}
+.uhand{justify-content:center!important;padding-left:0!important;padding-right:0!important;--cw:48px}
+.uhand .ucard{width:var(--cw)!important;height:calc(var(--cw)*1.5)!important}
+.uhand.scrollhint{justify-content:flex-start!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.uhand .ucard .uc-big{font-size:calc(var(--cw)*0.44)!important}
+.uhand .ucard .uc-corner{font-size:calc(var(--cw)*0.2)!important}
 #dgt-act .dgtrow{display:block!important;width:100%!important}
 #dgt-act .dgtrow input{display:block!important;box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;height:54px!important;font-size:18px!important;text-align:center!important;border-radius:14px!important;padding:0 12px!important;-webkit-appearance:none!important;appearance:none!important}
 #dgt-act .dgtrow input::-webkit-outer-spin-button,#dgt-act .dgtrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -453,6 +455,11 @@
 .dend{display:flex;flex-direction:column;gap:4px;align-items:center;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.45);border-radius:16px;padding:12px;margin:6px 0 10px}
 .dend b{font-size:19px;color:#fff}
 .dend span{font-size:13px;color:#d8f7e8;text-align:center}
+.whohelp{margin-inline-start:8px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.who{align-items:center}
+#s-uno{display:flex;flex-direction:column}
+#uno-root{flex:1;display:flex;flex-direction:column;min-height:0}
+#uno-act{margin-top:auto}
 </style>
 </head>
 <body>
@@ -696,9 +703,13 @@
   .ldlast{font-size:12.5px;color:#cfc7e6;text-align:center}
   .dlast{font-size:14px;font-weight:700;color:#e9e2ff;margin:2px 0 6px;text-align:center}
   .dmeta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#cfc7e6;margin-bottom:8px}
-  .dboard{display:flex;gap:6px;overflow-x:auto;padding:8px 4px 10px;min-height:76px;align-items:center}
+  .dboard{display:flex;gap:6px;overflow-x:auto;padding:10px 4px 12px;min-height:92px;align-items:center;justify-content:flex-start;scroll-behavior:smooth}
+.dboard .dtile.onboard{width:64px;height:38px;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.dends{display:flex;justify-content:space-between;font-size:11.5px;color:#cfc7e6;padding:0 6px;margin-top:-4px}
   .dhint{font-size:13px;color:#bdb4d6}
-  .dhand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:6px 2px 4px}
+  .dhand{display:flex;gap:8px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:none}
+.dhand::-webkit-scrollbar{display:none}
+.dtile.bad{opacity:.62}
   .dtile{width:62px;height:36px;border-radius:9px;background:linear-gradient(160deg,#fff,#efe9ff);border:3px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 10px rgba(0,0,0,.3);flex:0 0 auto}
   .dtile i{width:2px;height:22px;background:rgba(40,20,60,.35);border-radius:2px}
   .dtile .dp{font-size:15px;font-weight:800;color:#22143a;min-width:14px;text-align:center}
