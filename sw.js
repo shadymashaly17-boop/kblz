@@ -1,41 +1,121 @@
-const CACHE='kblz-shell-v76';
-const root=new URL('./',self.registration.scope);
-const assets=['./','./app.js','./app2.js','./sb.js','./sb-config.js','./manifest.webmanifest','./mqtt-local.js','./quiz.html','./quiz.js','./quiz-data.js'];
-self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(async cache=>{
-    await Promise.all(assets.map(async path=>{
-      try{const request=new Request(new URL(path,root),{cache:'reload'});const response=await fetch(request);if(response.ok)await cache.put(new URL(path,root),response);}catch{}
+/* لمة — service worker
+   بيخزّن صفحات اللعبة وأصولها أول مرة تتفتح، وبعد كده الموقع يفتح ويتلعب أوفلاين.
+   ملاحظة مهمة عند النشر: لو غيّرت أي ملف من الموقع، زوّد VERSION هنا
+   وزوّد «الإصدار» في index.html (ونفس الرقم في app2.js) عشان الكاش يتجدد. */
+const VERSION = '77';
+const CACHE = 'kblz-shell-v' + VERSION;
+const PREFIX = 'kblz-shell-';
+const root = new URL('./', self.registration.scope);
+
+const toUrl = (p) => new URL(p, root).href;
+const SHELL = [
+  './',
+  './index.html',
+  './app.js',
+  './app2.js',
+  './sb-config.js',
+  './sb.js',
+  './mqtt-local.js',
+  './quiz.html',
+  './quiz.js',
+  './quiz-data.js',
+  './manifest.webmanifest',
+  './7-kablz-bold.woff2'
+].map(toUrl);
+
+const NET_TIMEOUT = 4000;
+
+function timed(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(
+      (r) => { clearTimeout(t); resolve(r); },
+      (e) => { clearTimeout(t); reject(e); }
+    );
+  });
+}
+
+function keyFor(u) {
+  const p = u.pathname;
+  if (p === root.pathname || p === root.pathname + 'index.html') return root.href;
+  return new URL(p, root).href;
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(SHELL.map(async (u) => {
+      try {
+        const res = await fetch(new Request(u, { cache: 'reload' }));
+        if (res && (res.ok || res.type === 'opaque')) await cache.put(u, res);
+      } catch (e) { /* الأصول اللي مش موجودة مش هتوقف التنزيل */ }
     }));
     await self.skipWaiting();
-  }));
+  })());
 });
-self.addEventListener('activate',event=>{
-  event.waitUntil((async()=>{
-    await Promise.all((await caches.keys()).filter(k=>k.startsWith('kblz-shell-')&&k!==CACHE).map(k=>caches.delete(k)));
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.filter((k) => k.indexOf(PREFIX) === 0 && k !== CACHE).map((k) => caches.delete(k))
+    );
     await self.clients.claim();
   })());
 });
-self.addEventListener('fetch',event=>{
-  const req=event.request,url=new URL(req.url);
-  if(req.method!=='GET'||url.origin!==root.origin||!url.pathname.startsWith(root.pathname))return;
-  const isApp=req.mode==='navigate'&&(url.pathname===root.pathname||url.pathname===new URL('index.html',root).pathname);
-  const isAsset=assets.slice(1).some(path=>new URL(path,root).pathname===url.pathname);
-  if(!isApp&&!isAsset)return;
-  event.respondWith((async()=>{
-    const cache=await caches.open(CACHE),key=isApp?root.href:new URL(url.pathname,root).href;
-    try{
-      const response=await fetch(req,{cache:'no-cache'});
-      if(!response.ok)throw new Error('App shell unavailable');
-      try{await cache.put(key,response.clone());}catch{}
-      return response;
-    } catch {
-      return (await cache.match(key))|| (isApp&&((await caches.match(req))||(await caches.match(root.href))))||Response.error();
+
+self.addEventListener('message', (event) => {
+  const d = event.data || {};
+  if (d.t === 'activate' || d.t === 'skipWaiting') self.skipWaiting();
+});
+
+/* الشبكة الأول (عشان أي تحديث يوصل فورًا)، والكاش هو الاحتياطي.
+   أول ما الشبكة تفشل أو تتأخر، بنرد من الكاش فالصفحة تفتح أوفلاين. */
+async function fromNetworkThenCache(request, key, timeoutMs) {
+  const cache = await caches.open(CACHE);
+  let network;
+  try {
+    network = timeoutMs ? await timed(fetch(request), timeoutMs) : await fetch(request);
+    if (network && (network.ok || network.type === 'opaque')) {
+      try { await cache.put(key, network.clone()); } catch (e) {}
+      return network;
+    }
+  } catch (e) {
+    network = null;
+  }
+  const cached = (await cache.match(key)) || (await cache.match(request, { ignoreSearch: true }));
+  if (cached) return cached;
+  if (network) return network;
+  throw new Error('offline');
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const u = new URL(request.url);
+  if (u.origin !== root.origin) return;
+  if (u.pathname.indexOf(root.pathname) !== 0) return;
+  // سكربت السيرفس وركر نفسه عمره ما يتخزن — لازم يتقري من الشبكة
+  if (u.pathname === root.pathname + 'sw.js') return;
+  // طلبات فحص النسخة (cache:no-store) لازم تروح للشبكة زي ما هي
+  if (request.cache === 'no-store' || request.cache === 'no-cache') return;
+
+  event.respondWith((async () => {
+    if (request.mode === 'navigate') {
+      try {
+        return await fromNetworkThenCache(request, keyFor(u), NET_TIMEOUT);
+      } catch (e) {
+        const cache = await caches.open(CACHE);
+        const shell = await cache.match(root.href);
+        if (shell) return shell;
+        throw e;
+      }
+    }
+    try {
+      return await fromNetworkThenCache(request, keyFor(u), NET_TIMEOUT);
+    } catch (e) {
+      throw e;
     }
   })());
 });
-
-// webhook-check 1909
-
-// v61 sync 1951
-
-// v63 deploy trigger 0049
