@@ -125,7 +125,7 @@ table.rt td.ten .p{color:var(--ok)}
 
 .whead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .whead b{font-size:16px}
-.wnums{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.wnums{display:grid;grid-template-columns:repeat(auto-fit,56px);gap:9px;justify-content:center}
 .wnum{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:900;font-size:17px;display:grid;place-items:center;cursor:pointer;transition:transform .1s,background .15s}
 .wnum:active{transform:scale(.95)}
 .wnum.sel{background:linear-gradient(135deg,#F3A0CB,#C0A6F2);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(228,88,176,.28)}
@@ -239,30 +239,24 @@ body.chatmode .brand,body.chatmode .tag{display:none}
 #s-chat .chatbar input::placeholder{color:#C9AFBB}
 
 /* ===== safe area + توزيع شاشات اللعب ===== */
-body.game .wrap{height:100dvh;overflow:hidden}
-body.game .screen{min-height:0}
-body.game .wcard,body.game .pcard,body.game #s-result .card{min-height:0}
 body.game .jhelp{background:rgba(255,255,255,.9);border:0;border-radius:14px;padding:9px 12px;margin-top:10px;color:#6B4A57}
 body.game .prow{padding:5px 4px;gap:8px}
 body.game .jbtn{min-height:35px;font-size:14px}
 body.game .jtag{margin-top:6px;padding:7px 10px}
 body.game .pav{width:30px;height:30px;font-size:13px}
-body.game .chatbtn{margin-top:14px}
-body.game #s-result .card{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow-y:auto}
-
-.wcard{margin-top:14px;flex:1;display:flex;flex-direction:column;justify-content:center}
+/* الكروت على قد محتواها — المساحة الزايدة تفضل على الخلفية الوردية والزرار يفضل ملزوق فوق النافبار */
+.wcard{margin-top:14px}
 #s-q .card,#s-players .card,#s-result .card{margin-bottom:14px}
-#s-players .pcard{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-#s-players .card:first-of-type{flex:0 0 auto}
-#s-result .card{flex:1;min-height:0;overflow-y:auto}
-.screen{min-height:0}
+#s-q .subbtn,body.game #p-next,body.game #r-again{margin-top:auto}
+body.game .chatbtn{margin-top:14px}
+body.game .bnav{margin-top:0}
 #s-players .difbar{margin-top:14px}
 @media (max-height:900px){
   .gbar{margin:6px 0 10px}
   .card{padding:14px}
   .prow{padding:6px 4px}
   .difbar{margin:8px 0;padding:8px 14px;font-size:13.5px}
-  .subbtn{margin-top:10px;min-height:54px;padding:14px}
+  .subbtn{min-height:54px;padding:14px}
   .chatbtn{min-height:46px}
   .btn{min-height:48px;padding:11px 14px}
   .bnav{padding-top:8px}
