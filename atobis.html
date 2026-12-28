@@ -18,7 +18,7 @@
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
 body{background:radial-gradient(900px 460px at 85% -12%,#FBE3EC 0,transparent 62%),radial-gradient(700px 420px at 6% 108%,#F7DCE8 0,transparent 58%),linear-gradient(170deg,var(--bg) 0,var(--bg2) 100%);background-attachment:fixed;color:var(--ink);font-family:KablzArabic,'Cairo',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;font-size:17px;line-height:1.8;overflow-x:hidden}
-.wrap{max-width:520px;margin:0 auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+.wrap{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(6px + env(safe-area-inset-bottom,0px));min-height:100dvh;display:flex;flex-direction:column}
 .screen{display:none;flex:1;flex-direction:column;animation:in .28s cubic-bezier(.2,.8,.2,1)}
 .screen.on{display:flex}
 @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -91,7 +91,7 @@ table.rt td.ten .p{color:var(--ok)}
 .winner{text-align:center;padding:6px 0 2px}
 .winner .big{font-size:56px;font-weight:900;line-height:1;background:linear-gradient(135deg,#E458B0,#C77FD6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .winner .nm{font-size:19px;font-weight:800;margin-top:4px}
-.bnav{display:flex;justify-content:space-around;align-items:center;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.bnav{display:flex;justify-content:space-around;align-items:center;gap:6px;margin-top:auto;padding:10px 0 max(4px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .bnav button{flex:1;background:transparent;border:0;font:inherit;font-size:12.5px;color:#B394A0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-weight:700;cursor:pointer}
 .bnav button i{font-style:normal;line-height:0;display:flex}
 .bnav button.on{color:var(--accent)}
@@ -122,7 +122,7 @@ table.rt td.ten .p{color:var(--ok)}
 .ansbox:focus-within{border-color:#EFB3CC}
 .ansbox input{border:0;background:transparent;padding:8px 0;font-size:17px;font-weight:700;flex:1;min-width:0}
 .ansbox input::placeholder{color:#C0A9B3;font-weight:600}
-.wcard{margin-top:12px}
+
 .whead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .whead b{font-size:16px}
 .wnums{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
@@ -166,7 +166,7 @@ body.game .card{border:0;box-shadow:0 10px 26px rgba(90,20,60,.18);border-radius
 body.game .bnav{border-top:0}
 body.game .bnav button{color:rgba(255,255,255,.75)}
 body.game .bnav button.on{color:#fff}
-.gbar{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:#fff}
+.gbar{display:flex;align-items:center;gap:10px;margin:8px 0 14px;padding-top:2px;color:#fff}
 .gbar .gnum{flex:0 0 auto;min-width:46px;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
 .gbar .gnum.low{color:#FFE1EC;animation:pulse .9s infinite}
 .gbar .gtitle{flex:1;text-align:center;font-size:19px;font-weight:900;line-height:1.4}
@@ -237,6 +237,37 @@ body.chatmode .brand,body.chatmode .tag{display:none}
 #s-chat .chatbar{border-top:1px solid rgba(255,255,255,.14)}
 #s-chat .chatbar input{background:rgba(255,255,255,.1);border:0;color:#fff}
 #s-chat .chatbar input::placeholder{color:#C9AFBB}
+
+/* ===== safe area + توزيع شاشات اللعب ===== */
+body.game .wrap{height:100dvh;overflow:hidden}
+body.game .screen{min-height:0}
+body.game .wcard,body.game .pcard,body.game #s-result .card{min-height:0}
+body.game .jhelp{background:rgba(255,255,255,.9);border:0;border-radius:14px;padding:9px 12px;margin-top:10px;color:#6B4A57}
+body.game .prow{padding:5px 4px;gap:8px}
+body.game .jbtn{min-height:35px;font-size:14px}
+body.game .jtag{margin-top:6px;padding:7px 10px}
+body.game .pav{width:30px;height:30px;font-size:13px}
+body.game .chatbtn{margin-top:14px}
+body.game #s-result .card{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow-y:auto}
+
+.wcard{margin-top:14px;flex:1;display:flex;flex-direction:column;justify-content:center}
+#s-q .card,#s-players .card,#s-result .card{margin-bottom:14px}
+#s-players .pcard{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#s-players .card:first-of-type{flex:0 0 auto}
+#s-result .card{flex:1;min-height:0;overflow-y:auto}
+.screen{min-height:0}
+#s-players .difbar{margin-top:14px}
+@media (max-height:900px){
+  .gbar{margin:6px 0 10px}
+  .card{padding:14px}
+  .prow{padding:6px 4px}
+  .difbar{margin:8px 0;padding:8px 14px;font-size:13.5px}
+  .subbtn{margin-top:10px;min-height:54px;padding:14px}
+  .chatbtn{min-height:46px}
+  .btn{min-height:48px;padding:11px 14px}
+  .bnav{padding-top:8px}
+  .qtext{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -361,8 +392,8 @@ body.chatmode .brand,body.chatmode .tag{display:none}
     <div class="card pcard">
       <div class="phead"><b>اللاعبين</b><span class="pcount" id="p-judge-note">—</span></div>
       <div id="p-list"></div>
-      <div class="jhelp" id="p-help">—</div>
     </div>
+    <div class="jhelp" id="p-help">—</div>
     <div class="difbar">الصعوبة <span id="p-dif">متوسطة</span></div>
     <button class="btn" id="p-next">السؤال اللي بعده</button>
     <button type="button" class="chatbtn" id="open-chat2"><span data-ico="chat"></span>الشات</button>
