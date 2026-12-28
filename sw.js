@@ -1,6 +1,6 @@
-const CACHE='kblz-shell-v68';
+const CACHE='kblz-shell-v70';
 const root=new URL('./',self.registration.scope);
-const assets=['./','./app.js','./app2.js','./sb.js','./sb-config.js','./manifest.webmanifest','./mqtt-local.js'];
+const assets=['./','./app.js','./app2.js','./sb.js','./sb-config.js','./manifest.webmanifest','./mqtt-local.js','./quiz.html','./quiz.js','./quiz-data.js'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(async cache=>{
     await Promise.all(assets.map(async path=>{

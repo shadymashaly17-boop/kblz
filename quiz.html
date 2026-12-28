@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<title>لمة — أسئلة ومراهنة</title>
+<link rel="canonical" href="https://getlamma.vercel.app/quiz.html">
+<meta name="application-name" content="لمة">
+<meta name="theme-color" content="#FEF5F6">
+<meta name="description" content="لعبة أسئلة جماعية: فئات، مراهنة بالنقاط على قد ثقتك، وأصحابك بكود غرفة.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لمة">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="لمة — أسئلة ومراهنة">
+<meta property="og:description" content="أسئلة بفئات، كل واحد يراهن على قد ثقته، ونتيجة نهائية.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5c8a'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='white'%3E%3F%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:KablzArabic;src:url(7-kablz-bold.woff2) format('woff2');font-display:swap;font-weight:700 900}
+:root{
+  --bg:#FEF5F6; --purple:#E458B0; --ink:#3A2430; --ink2:#8A6572; --white:#fff; --paper:#FCEBEF;
+  --magenta:#E458B0; --orange:#F0995A; --blue:#4E9BE8; --sky:#6FB6E8; --amber:#F0C05A;
+  --red:#E8705A; --green:#4FAE8C; --line:#F4DDE1;
+  --sc:var(--purple);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{background:var(--sc);color:var(--ink);
+  font-family:'KablzArabic','Cairo',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+  font-size:17px;line-height:1.6;overflow-x:hidden;transition:background .3s ease;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+body[data-screen="home"]{--sc:var(--bg)}
+body[data-screen="setup"]{--sc:var(--bg)}
+body[data-screen="lobby"]{--sc:var(--bg)}
+body[data-screen="join"]{--sc:var(--bg)}
+body[data-screen="play"]{--sc:var(--bg)}
+body[data-screen="final"]{--sc:var(--bg)}
+body[data-screen="packs"]{--sc:var(--bg)}
+body[data-screen="packedit"]{--sc:var(--bg)}
+body[data-screen="stats"]{--sc:var(--bg)}
+
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative;z-index:1}
+
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:var(--ink)}
+.topbar .tb-btn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(58,36,48,.07);
+  color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;font-family:inherit}
+.topbar .tb-btn:active{transform:scale(.94)}
+.tb-title{flex:1;text-align:center;font-weight:900;font-size:18px;line-height:1.3;
+  text-shadow:none}
+.tb-sub{display:block;font-size:11.5px;font-weight:700;opacity:.85;margin-top:1px}
+
+.sheet{position:relative;flex:1;background:var(--white);border-radius:26px 26px 0 0;padding:16px 14px calc(104px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.screen{position:relative;z-index:1;display:none;flex:1;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:in .26s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+h1,h2,h3{margin:0;line-height:1.35;color:var(--ink)}
+.card{position:relative;z-index:2;background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:11px}
+.card.soft{background:var(--paper);border-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:13px 18px;
+  border-radius:999px;border:0;font:inherit;font-weight:900;font-size:16px;color:#fff;background:var(--ink);
+  cursor:pointer;transition:transform .1s ease}
+.btn:active{transform:scale(.975)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.ghost{background:#ede9f7;color:var(--ink);border:0}
+.choice{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:9px 12px;border-radius:16px;
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:900;font-size:15.5px;
+  text-align:right;box-shadow:0 4px 14px rgba(40,0,88,.07);font-family:inherit}
+.choice:active{transform:scale(.985)}
+.choice .ci{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.choice .ci svg{width:21px;height:21px}
+.choice .cs{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-top:1px}
+.btn.purple{background:var(--purple)}
+.btn.small{min-height:44px;padding:10px 14px;font-size:14px}
+.btn.busy{opacity:.7;pointer-events:none}
+.stack{display:flex;flex-direction:column;gap:9px}
+.row{display:flex;gap:9px}.row>*{flex:1}
+label{display:block;font-size:12.5px;color:var(--ink2);margin:10px 0 5px;font-weight:800}
+input,textarea{width:100%;padding:13px 15px;border-radius:13px;border:1.5px solid var(--line);
+  background:var(--paper);color:var(--ink);font:inherit;font-size:16px;outline:none;font-weight:700}
+input::placeholder{color:#9d92bb;font-weight:600}
+input:focus,textarea:focus{border-color:var(--purple);background:#fff}
+.code{font-size:34px;font-weight:900;letter-spacing:8px;text-align:center;padding:12px 4px 12px 12px;
+  border-radius:999px;background:#fff;border:3px solid var(--ink);color:var(--ink);
+  font-family:'KablzArabic','Courier New',monospace;direction:ltr;unicode-bidi:isolate}
+.hint{font-size:12.5px;color:var(--ink2);margin-top:7px;text-align:center;line-height:1.6;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;
+  background:var(--paper);font-size:12px;color:var(--ink2);font-weight:800}
+.progress{height:8px;border-radius:999px;background:#e3ddf1;overflow:hidden;margin:2px 0 10px}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:var(--purple);transition:width .35s ease}
+.q{font-size:21px;font-weight:900;line-height:1.45;margin:6px 0 12px;color:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:right;padding:15px 15px;border-radius:14px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:16px;cursor:pointer;
+  transition:transform .1s,background .2s,border-color .2s;touch-action:manipulation}
+.opt:active{transform:scale(.985)}
+.opt.sel{background:#f0e6ff;border-color:var(--purple)}
+.opt.right{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.opt[disabled]{cursor:default}
+.opt .tagline{display:block;font-size:12px;font-weight:700;opacity:.85;margin-top:2px}
+.spacer{flex:1}
+.guide{background:var(--paper);border-radius:14px;padding:11px 13px;font-size:13.5px;color:var(--ink2);
+  margin:0 0 12px;line-height:1.65;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:inherit;font-weight:800;font-size:13.5px;padding:9px 13px;border-radius:999px;
+  border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.wbtn{font:inherit;font-weight:900;font-size:17px;padding:13px 0;border-radius:13px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer}
+.wbtn.on{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.wbtn:active{transform:scale(.96)}
+.plist{display:flex;flex-direction:column;gap:7px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:13px;
+  background:var(--paper);font-size:14.5px;font-weight:800}
+.prow.away{opacity:.5}
+.prow .sc{font-size:16px;font-weight:900;color:var(--green);direction:ltr}
+.prow .sc.neg{color:var(--red)}
+.prow .av{width:32px;height:32px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;
+  font-size:14px;font-weight:900;flex:none}
+.prow .nm{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.prow .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .tick{font-size:13px;color:var(--green);font-weight:900}
+.prow .tick.no{color:#c9c1dd}
+.prow.me{background:#efe6ff}
+.toast{position:fixed;inset-inline:0;top:calc(64px + env(safe-area-inset-top));display:flex;justify-content:center;pointer-events:none;z-index:90}
+.toast div{background:var(--ink);color:#fff;padding:10px 16px;border-radius:13px;font-size:13px;font-weight:800;
+  opacity:0;transform:translateY(10px);transition:.25s;max-width:88vw;text-align:center}
+.toast.show div{opacity:1;transform:none}
+.netbar{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#fdece4;
+  border:1.5px solid #f7c3a8;color:#8a3b12;border-radius:13px;padding:9px 11px;font-size:12.5px;font-weight:800;margin-bottom:9px}
+.netbar button{background:var(--red);border:0;color:#fff;font:inherit;font-weight:900;font-size:12.5px;padding:7px 12px;border-radius:999px}
+.nav{position:fixed;inset-inline:0;bottom:0;z-index:80;display:flex;justify-content:center;gap:4px;
+  padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--line);
+  box-shadow:0 -6px 20px rgba(40,0,88,.08)}
+.nav button{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font:inherit;font-weight:800;font-size:10.5px;padding:6px 4px;border:0;background:none;color:var(--ink2)}
+.nav button i{font-size:19px;font-style:normal;line-height:1}
+.nav button.on{color:var(--purple)}
+.nav button:active{transform:scale(.96)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.confetti i{position:absolute;top:-14px;width:7px;height:10px;border-radius:2px;animation:fall 1.5s linear forwards}
+@keyframes fall{to{transform:translateY(106vh) rotate(540deg);opacity:.15}}
+.big{font-size:56px;font-weight:900;text-align:center;line-height:1;margin:4px 0 2px;color:var(--purple)}
+.winner{text-align:center;font-size:19px;font-weight:900;margin:2px 0 8px;color:var(--ink)}
+.medal{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','KablzArabic',sans-serif;font-size:40px;text-align:center;margin:2px 0 4px}
+.chatbox{display:flex;gap:7px;margin-top:8px}
+.chatbox input{flex:1;padding:11px 12px;font-size:14px;border-radius:999px}
+.chatbox button{flex:0 0 auto;width:auto;min-height:42px;padding:9px 16px;font-size:13.5px;border-radius:999px;
+  background:var(--ink);color:#fff;border:0;font-weight:900;font-family:inherit}
+.reactline{font-size:12.5px;font-weight:900;color:var(--purple);margin-top:6px;text-align:center}
+.chatfeed{max-height:52px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-top:7px;font-size:12.5px;font-weight:700}
+.chatfeed div{background:var(--paper);border-radius:10px;padding:5px 9px;color:var(--ink2)}
+.chatfeed b{color:var(--purple);font-weight:900}
+.reacts{display:flex;gap:5px;justify-content:center;margin:5px 0 0;padding-bottom:0}
+.reacts button{font:inherit;font-weight:900;font-size:12.5px;line-height:1;padding:9px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.float{position:fixed;bottom:calc(300px + env(safe-area-inset-bottom));font-size:15px;font-weight:900;padding:6px 12px;border-radius:999px;background:var(--purple);color:#fff;animation:rise 1.4s ease-out forwards;pointer-events:none;z-index:95;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(20px) scale(.7)}25%{opacity:1}to{opacity:0;transform:translateY(-140px) scale(1.2)}}
+.turnbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);
+  border-radius:13px;padding:9px 12px;font-size:13.5px;font-weight:900;margin-bottom:9px;color:#fff}
+.timer{font-variant-numeric:tabular-nums;direction:ltr;font-size:15px}
+.timer.low{color:#ffd0b8}
+.imgsym{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','KablzArabic',sans-serif;font-size:76px;text-align:center;line-height:1.15;margin:2px 0 8px;filter:drop-shadow(0 8px 16px rgba(40,0,88,.18))}
+.reveal{display:flex;flex-direction:column;gap:6px;margin-top:9px}
+.rline{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:7px 11px;border-radius:11px;
+  background:var(--paper);font-weight:800}
+.rline .ok{color:var(--green);font-weight:900}
+.rline .no{color:var(--red);font-weight:900}
+.packrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-radius:14px;
+  background:var(--paper);font-size:14px;font-weight:900;border:0;width:100%;font-family:inherit;color:var(--ink);text-align:right}
+.packrow small{color:var(--ink2);font-weight:700;display:block;font-size:11.5px;margin-top:1px}
+.empty{text-align:center;color:var(--ink2);font-size:13.5px;padding:14px 0;font-weight:700}
+.hero{background:linear-gradient(160deg,#D9A8E8,#C48BD8 55%,#E8A8C8 140%);border-radius:20px;padding:12px 14px 12px;margin-bottom:12px;text-align:center;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(120,0,224,.28)}
+.hero:before{content:"";position:absolute;inset:-40% -10% auto auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero-art{width:86px;height:86px;display:block;margin:0 auto 2px;position:relative}
+.hero-title{margin:0;font-size:24px;font-weight:900;color:#fff;line-height:1.25}
+.hero-sub{margin:1px 0 0;color:#f0e6ff;font-size:12px;font-weight:700}
+.hstrip{display:flex;gap:8px;margin-top:12px}
+.hcell{flex:1;background:var(--paper);border-radius:14px;padding:9px 6px;text-align:center}
+.hcell b{display:block;font-size:21px;font-weight:900;color:var(--purple);line-height:1.1}
+.hcell span{font-size:11px;color:var(--ink2);font-weight:700}
+.packgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ptile{border:0;border-radius:16px;padding:12px 10px;text-align:right;font-family:inherit;color:#fff;font-weight:900;font-size:14px;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 18px rgba(40,0,88,.14)}
+.ptile small{display:block;font-size:10.5px;font-weight:700;opacity:.9}
+.ptile:active{transform:scale(.98)}
+.nav button i svg{width:21px;height:21px;display:block}
+.catbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cattag{font-size:11.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--ink)}
+</style>
+</head>
+<body data-screen="home">
+<div class="app">
+
+  <div class="topbar">
+    <button class="tb-btn" id="tb-back" type="button" aria-label="رجوع">›</button>
+    <div class="tb-title"><span id="tb-title">لمة — أسئلة ومراهنة</span><span class="tb-sub" id="tb-sub">العب مع اللي بتحبهم</span></div>
+    <button class="tb-btn" id="tb-menu" type="button" aria-label="قائمة">⋯</button>
+  </div>
+
+  <div class="sheet" id="sheet">
+
+    <!-- الرئيسية -->
+    <section class="screen on" id="s-home">
+      <div class="hero">
+        <svg class="hero-art" viewBox="0 0 120 120" aria-hidden="true">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E458B0"/><stop offset="1" stop-color="#C77FD6"/></linearGradient></defs>
+          <circle cx="60" cy="58" r="46" fill="url(#g1)"/>
+          <circle cx="60" cy="58" r="46" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+          <path d="M44 44a16 16 0 1 1 21 15c-4 2-5 5-5 9" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="60" cy="82" r="5.5" fill="#fff"/>
+          <rect x="6" y="18" width="10" height="10" rx="2" fill="#f8b800" transform="rotate(18 11 23)"/>
+          <rect x="100" y="30" width="9" height="9" rx="2" fill="#6FB6E8" transform="rotate(-22 104 34)"/>
+          <rect x="96" y="88" width="11" height="11" rx="3" fill="#E8825E" transform="rotate(24 101 93)"/>
+          <rect x="12" y="90" width="9" height="9" rx="2" fill="#5FBF9E" transform="rotate(-14 16 94)"/>
+          <circle cx="24" cy="52" r="3.5" fill="#f8b800"/>
+          <circle cx="98" cy="62" r="3" fill="#E458B0"/>
+        </svg>
+        <h1 class="hero-title">أسئلة ومراهنة</h1>
+        <p class="hero-sub">جاوب، اراهن على قد ثقتك، واكسب أصحابك</p>
+      </div>
+      <div class="guide">أسئلة بفئات، وكل واحد يراهن بنقاط على قد ثقته في إجابته. صح = +النقاط، غلط = −النقاط.</div>
+      <div class="stack">
+        <button class="choice" id="go-online" type="button"><span class="ci" style="background:linear-gradient(135deg,#E458B0,#C77FD6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16.5 3.1a4 4 0 0 1 0 7.8"/></svg></span><span>اعمل غرفة — العب مع أصحابك<span class="cs">كود ٥ حروف، ٢–٦ لاعبين</span></span></button>
+        <button class="choice" id="go-join" type="button"><span class="ci" style="background:linear-gradient(135deg,#F0995A,#E8825E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h10M12 9v6"/></svg></span><span>عندي كود<span class="cs">ادخل غرفة صاحبك</span></span></button>
+        <button class="choice" id="go-local" type="button"><span class="ci" style="background:linear-gradient(135deg,#4E9BE8,#6FB6E8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span>على موبايل واحد<span class="cs">تبدّلوا الموبايل — ٢–٦</span></span></button>
+        <button class="choice" id="go-solo" type="button"><span class="ci" style="background:linear-gradient(135deg,#5FBF9E,#6FB6E8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 11v2M7 12h4M15.5 11.5h.01M17.5 13.5h.01M12 3v4"/></svg></span><span>ضد الكمبيوتر<span class="cs">١–٣ خصوم، ٣ مستويات</span></span></button>
+      </div>
+      <div class="hstrip" id="home-strip">
+        <div class="hcell"><b id="home-games">٠</b><span>جولة</span></div>
+        <div class="hcell"><b id="home-wins">٠</b><span>فوز</span></div>
+        <div class="hcell"><b id="home-best">٠</b><span>أعلى نتيجة</span></div>
+      </div>
+      <div class="catbar" style="margin-top:12px"><span class="cattag">باكات سريعة</span></div>
+      <div class="packgrid" id="home-packs"></div>
+      <div class="spacer"></div>
+      <div class="hint">مجاني بالكامل — مفيش تسجيل، اسم بس.</div>
+    </section>
+
+    <!-- الإعداد -->
+    <section class="screen" id="s-setup">
+      <div class="catbar"><span class="cattag" id="setup-mode">إعداد اللعبة</span></div>
+      <div class="card">
+        <label>اسمك</label>
+        <input id="my-name" maxlength="14" placeholder="اكتب اسمك" autocomplete="off" enterkeyhint="done" dir="auto">
+        <label style="margin-top:14px">الفئات</label>
+        <div class="chips" id="cat-chips"></div>
+        <div class="row" style="margin-top:9px">
+          <button class="btn ghost small" id="cats-all" type="button">كل الفئات</button>
+          <button class="btn ghost small" id="cats-none" type="button">مسح</button>
+        </div>
+        <label style="margin-top:14px">عدد الأسئلة</label>
+        <div class="chips" id="count-chips"></div>
+        <label style="margin-top:14px">وقت السؤال</label>
+        <div class="chips" id="time-chips"></div>
+      </div>
+      <div class="card" id="setup-solo" hidden>
+        <label>عدد الخصوم</label>
+        <div class="chips" id="solo-bots"></div>
+        <label style="margin-top:14px">مستوى الصعوبة</label>
+        <div class="chips" id="solo-levels"></div>
+      </div>
+      <div class="card" id="setup-local-names" hidden>
+        <label>اللاعبين (٢–٦)</label>
+        <div id="local-rows" class="stack"></div>
+        <button class="btn ghost small" id="add-local" type="button" style="margin-top:9px">➕ زوّد لاعب</button>
+      </div>
+      <button class="btn" id="setup-go" type="button">يلا نبدأ</button>
+      <div class="spacer"></div>
+    </section>
+
+    <!-- غرفة الانتظار -->
+    <section class="screen" id="s-lobby">
+      <div class="netbar" id="lobby-net" hidden><span id="lobby-net-txt">مش متوصل</span><button id="lobby-retry" type="button">جرّب تاني</button></div>
+      <div class="card">
+        <div class="hint" style="margin:0 0 6px">شارك الكود</div>
+        <div class="code" id="room-code">·····</div>
+        <div class="row" style="margin-top:11px">
+          <button class="btn ghost small" id="copy-code" type="button">انسخ الكود</button>
+          <button class="btn ghost small" id="share-code" type="button">شارك</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="catbar"><span class="cattag">مستنيين اللاعبين…</span><span class="pill" id="lobby-count">1/6</span></div>
+        <div class="plist" id="lobby-players"></div>
+      </div>
+      <button class="btn" id="lobby-start" type="button">ابدأ اللعبة</button>
+      <button class="btn ghost small" id="lobby-exit" type="button" style="margin-top:9px">اطلع من الغرفة</button>
+      <div class="hint">شارك الكود مع أصحابك — أول ما يدخلوا اضغط «ابدأ اللعبة»</div>
+    </section>
+
+    <!-- الدخول بكود -->
+    <section class="screen" id="s-join">
+      <div class="guide">اكتب الكود اللي صاحب الغرفة بعتهولك.</div>
+      <div class="card stack">
+        <label>اسمك</label>
+        <input id="join-name" maxlength="14" placeholder="اسمك" autocomplete="off" dir="auto">
+        <label>الكود</label>
+        <input id="join-code" maxlength="5" placeholder="ABC12" autocapitalize="characters" inputmode="text" spellcheck="false" dir="ltr" style="text-align:center;letter-spacing:6px;font-weight:900;font-size:22px">
+        <button class="btn" id="join-go" type="button">يلا ندخل</button>
+      </div>
+      <div class="spacer"></div>
+    </section>
+
+    <!-- اللعب -->
+    <section class="screen" id="s-play">
+      <div class="catbar"><span class="cattag" id="play-cat">سؤال</span><span class="pill" id="play-count">1 / 10</span></div>
+      <div class="progress"><i id="play-prog"></i></div>
+      <div class="turnbar" id="play-turn" hidden><span id="play-turn-txt"></span><span class="timer" id="play-timer"></span></div>
+      <div id="play-card"></div>
+      <div class="chatbox" id="play-chat" hidden>
+        <input id="chat-in" maxlength="90" placeholder="اكتب رسالة…" autocomplete="off" dir="auto">
+        <button id="chat-send" type="button">ابعت</button>
+      </div>
+      <div class="reactline" id="react-line" hidden></div>
+      <div class="chatfeed" id="chat-feed" hidden></div>
+      <div class="reacts" id="play-reacts" hidden>
+        <button type="button" data-react="هههه">هههه</button>
+        <button type="button" data-react="نار">نار</button>
+        <button type="button" data-react="برافو">برافو</button>
+        <button type="button" data-react="يا ساتر">يا ساتر</button>
+        <button type="button" data-react="مات">مات</button>
+      </div>
+      <button class="btn ghost small" id="play-exit" type="button" hidden>اطلع من الجولة</button>
+    </section>
+
+    <!-- النتيجة -->
+    <section class="screen" id="s-final">
+      <div class="card">
+        <div class="medal" id="final-medal">🏆</div>
+        <div class="winner" id="final-winner"></div>
+        <div class="plist" id="final-list" style="margin-top:10px"></div>
+      </div>
+      <div class="card soft" id="final-stats" hidden></div>
+      <div class="confetti-slot" id="final-confetti"></div>
+      <div class="spacer"></div>
+      <button class="btn" id="final-again" type="button">لعبة تانية</button>
+      <button class="btn ghost small" id="final-home" type="button" style="margin-top:9px">الرئيسية</button>
+    </section>
+
+    <!-- الباكات -->
+    <section class="screen" id="s-packs">
+      <div class="guide">باكات جاهزة، أو اعمل باك أسئلتك بنفسك وشاركه مع أصحابك بلينك.</div>
+      <div class="card">
+        <div class="catbar"><span class="cattag">باكات جاهزة</span></div>
+        <div class="stack" id="pack-list"></div>
+      </div>
+      <div class="card">
+        <div class="catbar"><span class="cattag">باكاتك</span></div>
+        <div class="stack" id="my-pack-list"></div>
+        <button class="btn ghost small" id="pack-new" type="button" style="margin-top:10px">➕ اعمل باك جديد</button>
+        <button class="btn ghost small" id="pack-import" type="button" style="margin-top:8px">📥 استيراد بلينك</button>
+      </div>
+      <div class="spacer"></div>
+    </section>
+
+    <!-- بناء باك -->
+    <section class="screen" id="s-packedit">
+      <div class="catbar"><span class="cattag" id="packedit-count">٠ سؤال</span></div>
+      <div class="card">
+        <label>اسم الباك</label>
+        <input id="pack-name" maxlength="24" placeholder="مثال: أسئلة العيلة" dir="auto">
+        <div id="pack-qs" class="stack" style="margin-top:10px"></div>
+      </div>
+      <div class="card soft">
+        <label>السؤال</label>
+        <input id="pq-text" maxlength="120" placeholder="اكتب السؤال" dir="auto">
+        <label>٤ اختيارات</label>
+        <input id="pq-o0" maxlength="48" placeholder="اختيار ١" dir="auto">
+        <input id="pq-o1" maxlength="48" placeholder="اختيار ٢" dir="auto" style="margin-top:6px">
+        <input id="pq-o2" maxlength="48" placeholder="اختيار ٣" dir="auto" style="margin-top:6px">
+        <input id="pq-o3" maxlength="48" placeholder="اختيار ٤" dir="auto" style="margin-top:6px">
+        <label style="margin-top:9px">الإجابة الصح</label>
+        <div class="chips" id="pq-correct"></div>
+        <button class="btn small" id="pq-add" type="button" style="margin-top:10px">زوّد السؤال</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="pack-save" type="button">احفظ الباك</button>
+      <button class="btn ghost small" id="pack-share" type="button" style="margin-top:9px">انسخ لينك المشاركة</button>
+    </section>
+
+    <!-- البروفايل -->
+    <section class="screen" id="s-stats">
+      <div class="card">
+        <div class="big" id="stats-games">0</div>
+        <div class="hint">جولات لعبتها</div>
+        <div class="row" style="margin-top:12px">
+          <div style="text-align:center"><div class="big" style="font-size:30px" id="stats-wins">0</div><div class="hint">فوز</div></div>
+          <div style="text-align:center"><div class="big" style="font-size:30px" id="stats-best">0</div><div class="hint">أعلى نتيجة</div></div>
+          <div style="text-align:center"><div class="big" style="font-size:30px" id="stats-acc">0%</div><div class="hint">إجابات صح</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="catbar"><span class="cattag">بالفئة</span></div>
+        <div class="plist" id="stats-cats"></div>
+      </div>
+      <div class="spacer"></div>
+    </section>
+
+  </div>
+
+  <nav class="nav">
+    <button id="nav-home" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg></i>الرئيسية</button>
+    <button id="nav-packs" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5-9-5zm0 8l9 5 9-5M3 12l9 5 9-5"/></svg></i>الباكات</button>
+    <button id="nav-new" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i>باك جديد</button>
+    <button id="nav-stats" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V9m4 12V3m4 18v-7"/></svg></i>بروفايلي</button>
+    <button id="nav-exit" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h9"/></svg></i>خروج</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"><div></div></div>
+
+<script src="quiz-data.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>
