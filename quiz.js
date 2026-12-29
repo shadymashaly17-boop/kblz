@@ -291,6 +291,17 @@
     var pct = S.qs.length ? Math.round(((S.qi + (S.phase === "reveal" ? 1 : 0)) / S.qs.length) * 100) : 0;
     $("#play-prog").style.width = pct + "%";
   }
+  function recapBox(q, ci) {
+    var wrap = el("div", "recap");
+    wrap.appendChild(el("div", "recap-lab", "السؤال اللي جاوبته"));
+    wrap.appendChild(el("div", "recap-q", q.q));
+    var pick = (ci != null && q.o && q.o[ci] != null) ? q.o[ci] : "—";
+    var row = el("div", "recap-pick");
+    row.appendChild(el("span", "recap-lab", "إجابتك"));
+    row.appendChild(el("b", "recap-a", pick));
+    wrap.appendChild(row);
+    return wrap;
+  }
   function qCard(q) {
     var card = el("div", "card");
     if (q.sym) card.appendChild(el("div", "imgsym", q.sym));
@@ -340,10 +351,12 @@
     paintTimer();
   }
   function renderWagerPhase() {
+    var q = S.qs[S.qi];
     var box = cardBox(); clear(box);
     var card = el("div", "card");
+    card.appendChild(recapBox(q, (S.answers[S.myId] || {}).c));
     card.appendChild(el("div", "q", "قد إيه واثق في إجابتك؟"));
-    card.appendChild(el("div", "hint", "من ١ لـ ١٠ — صح تاخد القد كله، غلط تخصمه."));
+    card.appendChild(el("div", "hint", "اختار رقم. صح؟ يتزود في مجموعك. غلط؟ ينقص من مجموعك."));
     var grid = el("div", "wgrid");
     grid.style.marginTop = "12px";
     var mineW = S.wagers[S.myId];
@@ -639,8 +652,9 @@
     var p = S.players[idx], q = S.qs[S.qi];
     var box = cardBox(); clear(box);
     var card = el("div", "card");
-    card.appendChild(el("div", "q", "قد إيه واثق يا " + p.name + "؟"));
-    card.appendChild(el("div", "hint", "صح = +القد، غلط = −القد"));
+    card.appendChild(recapBox(q, (S.answers[p.id] || {}).c));
+    card.appendChild(el("div", "q", "قد إيه واثق في إجابتك؟"));
+    card.appendChild(el("div", "hint", "اختار رقم. صح؟ يتزود في مجموعك. غلط؟ ينقص من مجموعك."));
     var grid = el("div", "wgrid"); grid.style.marginTop = "12px";
     for (var i = 1; i <= 10; i++) {
       (function (n) {

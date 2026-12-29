@@ -2,7 +2,7 @@
    بيخزّن صفحات اللعبة وأصولها أول مرة تتفتح، وبعد كده الموقع يفتح ويتلعب أوفلاين.
    ملاحظة مهمة عند النشر: لو غيّرت أي ملف من الموقع، زوّد VERSION هنا
    وزوّد «الإصدار» في index.html (ونفس الرقم في app2.js) عشان الكاش يتجدد. */
-const VERSION = '83';
+const VERSION = '84';
 const CACHE = 'kblz-shell-v' + VERSION;
 const PREFIX = 'kblz-shell-';
 const root = new URL('./', self.registration.scope);

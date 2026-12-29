@@ -264,6 +264,40 @@ body.game .bnav{margin-top:0}
   .qtext{font-size:20px}
 }
 </style>
+<style id="v84-busfix">
+/* v84: كل شاشات اللعب تاخد طول الشاشة، والشريط السفلي ملزوق في الحرف، ومفيش فراغ ميت */
+html,body{min-height:100dvh}
+body.game .wrap{padding-bottom:0!important;min-height:100dvh}
+body.game .screen.on{min-height:0;flex:1 1 auto}
+.bnav{margin-top:auto!important}
+body.game .bnav{margin-top:auto!important;margin-bottom:0!important}
+body.game #s-q .wcard{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;margin-bottom:12px}
+body.game #s-players .pcard{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:12px}
+body.game #s-players #p-list{flex:1 1 auto;min-height:0;overflow-y:auto}
+body.game #s-result>.card{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:12px}
+body.game #s-result #r-list{flex:1 1 auto;min-height:0;overflow-y:auto}
+.chatbtn{position:relative}
+.cnum{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);min-width:22px;height:22px;border-radius:999px;background:#E458B0;color:#fff;font-size:12px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0 6px;box-shadow:0 4px 10px rgba(228,88,176,.45);border:2px solid #fff;font-family:inherit}
+.cnum[hidden]{display:none}
+.pickset{margin:4px 0 6px}
+.pickh{font-size:12px;font-weight:800;color:var(--soft);margin:9px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.catchip{border:1.5px solid var(--line);background:#fff;color:#6B4A57;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.catchip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(228,88,176,.28)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:38px;border-radius:13px;border:1.5px solid var(--line);background:#fff;color:#6B4A57;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+.seg button.on{background:#3A2430;border-color:#3A2430;color:#fff}
+.vpill{position:fixed;left:12px;right:auto;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:58;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;max-width:62vw}
+.vpill[hidden]{display:none}
+.vpill button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);color:#3A2430;font:inherit;font-size:13.5px;font-weight:900;box-shadow:0 8px 18px rgba(173,103,213,.22);cursor:pointer}
+.vpill button.live{background:#E458B0;border-color:#E458B0;color:#fff;box-shadow:0 8px 20px rgba(228,88,176,.45)}
+.vpill button.mute{background:#8A6572;border-color:#8A6572;color:#fff}
+.vpill svg{width:18px;height:18px}
+.vpill .vsay{background:rgba(58,36,48,.92);color:#fff;border-radius:14px;padding:7px 11px;font-size:11.5px;font-weight:800;line-height:1.45}
+body.game .chatbtn{width:calc(100% - 172px);align-self:flex-start;margin-inline-end:0}
+body.game #s-q .qcard{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+body.game #s-q .wnums{align-content:center}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -298,6 +332,10 @@ body.game .bnav{margin-top:0}
         <div><label class="lab" for="nq">عدد الأسئلة</label><select id="nq"><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></div>
       </div>
       <div><label class="lab" for="secs">وقت السؤال</label><select id="secs"><option value="30">30 ثانية</option><option value="45" selected>45 ثانية</option><option value="60">60 ثانية</option><option value="90">90 ثانية</option></select></div>
+      <div class="pickset">
+        <div class="pickh">الفئة</div>
+        <div class="chips" data-chips></div>
+      </div>
       <button class="btn" id="start-local">يلا نبدأ</button>
       <button class="btn ghost small" data-nav="back">رجوع</button>
     </div>
@@ -313,6 +351,10 @@ body.game .bnav{margin-top:0}
       <div class="row">
         <div><label class="lab" for="on-nq">عدد الأسئلة</label><select id="on-nq"><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></div>
         <div><label class="lab" for="on-secs">وقت السؤال</label><select id="on-secs"><option value="30">30 ثانية</option><option value="45" selected>45 ثانية</option><option value="60">60 ثانية</option></select></div>
+      </div>
+      <div class="pickset">
+        <div class="pickh">الفئة</div>
+        <div class="chips" data-chips></div>
       </div>
       <button class="btn" id="do-host">اعمل غرفة وطلع كود</button>
       <button class="btn ghost" id="do-join">عندي كود — ادخل</button>
@@ -372,7 +414,7 @@ body.game .bnav{margin-top:0}
       <div class="wnote" id="w-note">اختار رقم قبل ما تجاوب</div>
     </div>
     <button class="subbtn" id="q-send">ابعت الإجابة</button>
-    <button type="button" class="chatbtn" id="open-chat"><span data-ico="chat"></span>الشات</button>
+    <button type="button" class="chatbtn" id="open-chat"><span data-ico="chat"></span>الشات<b class="cnum" hidden></b></button>
     <div class="bnav"><button data-nav="home"><i data-ico="home"></i>الرئيسية</button><button data-nav="back"><i data-ico="back"></i>رجوع</button><button data-nav="exit"><i data-ico="exit"></i>خروج</button></div>
   </section>
 
@@ -391,7 +433,7 @@ body.game .bnav{margin-top:0}
     <div class="jhelp" id="p-help">—</div>
     <div class="difbar">الصعوبة <span id="p-dif">متوسطة</span></div>
     <button class="btn" id="p-next">السؤال اللي بعده</button>
-    <button type="button" class="chatbtn" id="open-chat2"><span data-ico="chat"></span>الشات</button>
+    <button type="button" class="chatbtn" id="open-chat2"><span data-ico="chat"></span>الشات<b class="cnum" hidden></b></button>
     <div class="bnav"><button data-nav="home"><i data-ico="home"></i>الرئيسية</button><button data-nav="back"><i data-ico="back"></i>رجوع</button><button data-nav="exit"><i data-ico="exit"></i>خروج</button></div>
   </section>
 
@@ -403,7 +445,7 @@ body.game .bnav{margin-top:0}
     </div>
     <button class="btn" id="r-again">العب تاني</button>
     <button class="btn ghost small" id="r-home" style="margin-top:8px">رجوع للرئيسية</button>
-    <button type="button" class="chatbtn" id="open-chat3"><span data-ico="chat"></span>الشات</button>
+    <button type="button" class="chatbtn" id="open-chat3"><span data-ico="chat"></span>الشات<b class="cnum" hidden></b></button>
     <div class="bnav"><button data-nav="home"><i data-ico="home"></i>الرئيسية</button><button data-nav="back"><i data-ico="back"></i>رجوع</button><button data-nav="exit"><i data-ico="exit"></i>خروج</button></div>
   </section>
 
@@ -419,6 +461,9 @@ body.game .bnav{margin-top:0}
   </section>
 </div>
 <div class="toast" id="toast"><div></div></div>
+<div class="vpill" id="vpill" hidden><button type="button" id="vpill-btn"><span data-ico="mic"></span><b id="vpill-txt">الصوت</b></button><div class="vsay" id="vpill-say" hidden></div></div>
+<div id="vremotes" hidden></div>
+
 <script>
 /* ===== اتوبيس كومبليت — نسخة الرهان ===== */
 const $ = s => document.querySelector(s);
@@ -429,6 +474,7 @@ const ICON = {
   back:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   exit:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   bus:'<svg viewBox="0 0 32 20" width="30" height="19" fill="none"><rect x="1" y="2" width="30" height="13" rx="3.2" fill="#fff"/><rect x="4.2" y="5" width="6.4" height="5" rx="1.4" fill="#E458B0"/><rect x="12.8" y="5" width="6.4" height="5" rx="1.4" fill="#E458B0"/><rect x="21.4" y="5" width="6.4" height="5" rx="1.4" fill="#E458B0"/><circle cx="8" cy="17.2" r="2.5" fill="#3A2430"/><circle cx="24" cy="17.2" r="2.5" fill="#3A2430"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>',
   chat:'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-10.9 6.7L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5z"/></svg>',
   send:'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-7-6 16-3-6-7-3z"/></svg>'
 };
@@ -437,6 +483,46 @@ document.querySelectorAll('.busico').forEach(el=>{ el.innerHTML = ICON.bus + ICO
 const AR = n => String(n);
 const CATS = ['بلد','مدينة عربية','عاصمة','حيوان','طير','سمكة','حيوان بحري','حشرة','نبات','فاكهة','خضار','أكلة','مشروب','حلويات','جماد','أداة','لبس','ماركة عربيات','ماركة موبايل','ماركة مشهورة','نادي كورة','نادي أوروبي','لاعب كورة','رياضة','فيلم','مسلسل','ممثل','مطرب','أغنية','تطبيق موبايل','لعبة','كوكب','برج','مهنة','اسم ولد','اسم بنت','مكان في مصر','ميدان أو شارع','مطعم','شخصية كرتون','كتاب','مادة دراسية','آلة موسيقية','لغة','عملة'];
 const LETTERS = 'ابتجحخدرزسشصطعفقكلمنهوي'.split('');
+const CATGROUPS = [
+  {k:'balad', n:'بلاد', cats:['بلد','مدينة عربية','عاصمة','مكان في مصر','ميدان أو شارع']},
+  {k:'jamad', n:'جماد', cats:['جماد','أداة','لبس']},
+  {k:'nabat', n:'نبات', cats:['نبات','فاكهة','خضار']},
+  {k:'hayawan', n:'حيوان', cats:['حيوان','طير','سمكة','حيوان بحري','حشرة']},
+  {k:'asma', n:'أسماء', cats:['اسم ولد','اسم بنت']},
+  {k:'akl', n:'أكل', cats:['أكلة','مشروب','حلويات','مطعم']},
+  {k:'kora', n:'كورة', cats:['نادي كورة','نادي أوروبي','لاعب كورة','رياضة']},
+  {k:'mihan', n:'مهن', cats:['مهنة']},
+  {k:'fan', n:'فن', cats:['فيلم','مسلسل','ممثل','مطرب','أغنية','شخصية كرتون','كتاب']},
+  {k:'markat', n:'ماركات', cats:['ماركة عربيات','ماركة موبايل','ماركة مشهورة']},
+  {k:'ma3lomat', n:'معلومات', cats:['كوكب','برج','عملة','لغة','مادة دراسية','لعبة','تطبيق موبايل','آلة موسيقية']}
+];
+const ALL_CATS = CATGROUPS.reduce((a,g)=>a.concat(g.cats),[]);
+const RANDOM_GROUP = {k:'random', n:'عشوائي', cats:ALL_CATS};
+const LETTER_GROUPS = [{k:'first', n:'أول حرف', cats:ALL_CATS}, {k:'last', n:'آخر حرف', cats:ALL_CATS}];
+const pick = {cat:'random'};
+function poolOf(key){
+  if(key==='random') return RANDOM_GROUP.cats;
+  if(key==='first'||key==='last') return ALL_CATS;
+  const g = CATGROUPS.find(x=>x.k===key); return g?g.cats:RANDOM_GROUP.cats;
+}
+function modeOf(key){ return key==='last' ? 'last' : 'first'; }
+function catGroupName(key){
+  if(key==='random') return 'عشوائي';
+  if(key==='first') return 'أول حرف';
+  if(key==='last') return 'آخر حرف';
+  const g = CATGROUPS.find(x=>x.k===key); return g?g.n:'عشوائي';
+}
+function buildPickers(){
+  document.querySelectorAll('.pickset').forEach(box=>{
+    const chips=box.querySelector('[data-chips]'); chips.innerHTML='';
+    [RANDOM_GROUP].concat(CATGROUPS).concat(LETTER_GROUPS).forEach(g=>{
+      const b=document.createElement('button'); b.type='button'; b.className='catchip'+(pick.cat===g.k?' on':''); b.textContent=g.n;
+      b.addEventListener('click',()=>{ pick.cat=g.k; buildPickers(); });
+      chips.appendChild(b);
+    });
+  });
+}
+buildPickers();
 const LN = {ا:'الألف',ب:'الباء',ت:'التاء',ج:'الجيم',ح:'الحاء',خ:'الخاء',د:'الدال',ر:'الراء',ز:'الزاي',س:'السين',ش:'الشين',ص:'الصاد',ط:'الطاء',ع:'العين',ف:'الفاء',ق:'القاف',ك:'الكاف',ل:'اللام',م:'الميم',ن:'النون',ه:'الهاء',و:'الواو',ي:'الياء'};
 const SB_URL='https://jejgzmjmhzdclxbtblxw.supabase.co';
 const SB_KEY='sb_publishable_SOPFC4f3cnCClfa8GIVhkg_Bw7KE1-Z';
@@ -451,11 +537,13 @@ const GAME_SCREENS=['s-q','s-players','s-result','s-pass'];
 function show(id){ hideToast(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); const el=document.getElementById(id); if(el) el.classList.add('on');
   document.body.classList.toggle('game', GAME_SCREENS.includes(id)||id==='s-chat');
   document.body.classList.toggle('chatmode', id==='s-chat');
-  window.scrollTo(0,0); }
+  window.scrollTo(0,0);
+  try{ paintChatBadges(); }catch(e){}
+  try{ vShow(); }catch(e){} }
 
 let S=null, me={id:uid(), name:''}, sb=null, chan=null, deadline=0, clockTimer=null, chatFrom='s-q', sel=null;
 
-function baseState(mode){ return {mode, role:'host', room:'', players:[], nq:10, secs:45, q:0, letter:'', cat:'', phase:'idle', answers:{}, used:{}, totals:{}, scores:{}, chat:[], turn:0, hostLocked:false, msLeft:0}; }
+function baseState(mode){ return {mode, role:'host', room:'', players:[], nq:10, secs:45, q:0, letter:'', cat:'', catPick:'random', letterMode:'first', phase:'idle', answers:{}, used:{}, totals:{}, scores:{}, chat:[], turn:0, hostLocked:false, msLeft:0}; }
 
 document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.nav; leaveRoom(); if(k==='exit'){ location.href='./index.html'; return; } show('s-home'); }));
 
@@ -473,22 +561,24 @@ $('#start-local').addEventListener('click', ()=>{
   S=baseState('local');
   S.players=names.map((n,i)=>({id:'p'+i,name:n}));
   S.nq=+$('#nq').value; S.secs=+$('#secs').value;
+  S.catPick=pick.cat; S.letterMode=modeOf(pick.cat);
   S.players.forEach(p=>{ S.totals[p.id]=0; S.used[p.id]=[]; });
   S.q=0; startLocalQuestion();
 });
 
 function pickLetter(used){ const pool=LETTERS.filter(l=>!used.includes(l)); const l=pool[Math.floor(Math.random()*pool.length)]||LETTERS[0]; used.push(l); return l; }
-let usedLetters=[];
+let usedLetters=[], usedLastLetters=[];
 function newQuestion(){
   S.q++;
   if(S.q > S.nq) return false;
-  S.letter = pickLetter(usedLetters);
-  if(!S.catOrder || !S.catOrder.length){ S.catOrder = CATS.slice().sort(()=>Math.random()-0.5); }
-  S.cat = S.catOrder[(S.q-1) % S.catOrder.length];
+  const last = S.letterMode==='last';
+  S.letter = pickLetter(last?usedLastLetters:usedLetters);
+  const pool = poolOf(S.catPick||'random');
+  S.cat = pool[Math.floor(Math.random()*pool.length)];
   S.answers={}; S.scores={}; S.phase='question'; S.turn=0; sel=null; S.hostLocked=false;
   return true;
 }
-function qText(){ return `${S.cat} بحرف (${S.letter})`; }
+function qText(){ return `${S.cat} ${S.letterMode==='last'?'بآخر حرف':'بحرف'} (${S.letter})`; }
 
 function startLocalQuestion(){
   if(!newQuestion()) return finishGame();
@@ -512,6 +602,7 @@ $('#ps-go').addEventListener('click', ()=>{ if(S.mode==='online'){ if(S.role==='
 
 /* ---------- شاشة السؤال ---------- */
 function usedOf(pid){ return (S.used[pid]||[]); }
+function markUsed(pid,n){ if(!pid||!n) return; if(!S.used) S.used={}; if(!Array.isArray(S.used[pid])) S.used[pid]=[]; if(!S.used[pid].includes(n)) S.used[pid].push(n); }
 function renderWagers(){
   const pid = currentPid();
   const used = usedOf(pid);
@@ -574,6 +665,7 @@ function onTimeUp(){
 function recordHostAnswer(){
   if(sel===null){ toast('اختار رقم الرهان الأول'); return false; }
   S.answers[me.id]={word:readAnswer(), wager:sel};
+  markUsed(me.id, sel);
   return true;
 }
 $('#q-send').addEventListener('click', ()=>{
@@ -594,7 +686,7 @@ function submitLocal(timeUp){
   if(sel===null){ if(!timeUp){ toast('اختار رقم الرهان الأول'); return; } }
   const pid=S.players[S.turn].id;
   S.answers[pid]={word:readAnswer(), wager:sel};
-  if(sel!==null) S.used[pid].push(sel);
+  if(sel!==null) markUsed(pid, sel);
   sel=null; stopClock();
   if(S.turn+1 < S.players.length){ S.turn++; showPass(); return; }
   finalizeQuestion();
@@ -699,12 +791,12 @@ $('#r-again').addEventListener('click', ()=>{
   resetAll(); startLocalQuestion();
 });
 $('#r-home').addEventListener('click', ()=>{ leaveRoom(); show('s-home'); });
-function resetAll(){ S.q=0; usedLetters=[]; S.catOrder=null; S.players.forEach(p=>{ S.totals[p.id]=0; S.used[p.id]=[]; }); }
+function resetAll(){ S.q=0; usedLetters=[]; usedLastLetters=[]; S.catOrder=null; S.players.forEach(p=>{ S.totals[p.id]=0; S.used[p.id]=[]; }); }
 
 /* ---------- الشات ---------- */
-$('#open-chat').addEventListener('click', ()=>{ chatFrom='s-q'; renderChat(); show('s-chat'); });
-$('#open-chat2').addEventListener('click', ()=>{ chatFrom='s-players'; renderChat(); show('s-chat'); });
-$('#open-chat3').addEventListener('click', ()=>{ chatFrom='s-result'; renderChat(); show('s-chat'); });
+$('#open-chat').addEventListener('click', ()=>{ chatFrom='s-q'; show('s-chat'); renderChat(); markChatSeen(); });
+$('#open-chat2').addEventListener('click', ()=>{ chatFrom='s-players'; show('s-chat'); renderChat(); markChatSeen(); });
+$('#open-chat3').addEventListener('click', ()=>{ chatFrom='s-result'; show('s-chat'); renderChat(); markChatSeen(); });
 $('#chat-back').addEventListener('click', ()=>show(chatFrom));
 $('#chat-send').addEventListener('click', sendChat);
 $('#chat-input').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
@@ -713,6 +805,14 @@ function sendChat(){
   $('#chat-input').value='';
   if(S.role==='host'){ S.chat.push({id:me.id,name:me.name||'انا',text:v}); renderChat(); broadcastState(); }
   else { send({t:'chat', id:me.id, name:me.name, text:v}); }
+}
+let chatSeen=0;
+function otherChat(){ return (((S&&S.chat)||[])).filter(m=>m.id!==me.id); }
+function markChatSeen(){ chatSeen=otherChat().length; paintChatBadges(); }
+function paintChatBadges(){
+  if($('#s-chat') && $('#s-chat').classList.contains('on')) chatSeen=otherChat().length;
+  const n=Math.max(0, otherChat().length - chatSeen);
+  document.querySelectorAll('.cnum').forEach(el=>{ if(n>0){ el.textContent = n>9 ? '9+' : AR(n); el.hidden=false; } else { el.hidden=true; el.textContent=''; } });
 }
 function renderChat(){
   const box=$('#msgs'); box.innerHTML='';
@@ -726,9 +826,68 @@ function renderChat(){
     box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
+  paintChatBadges();
 }
 
-/* ---------- أونلاين ---------- */
+/* ---------- صوت أونلاين بضغطة واحدة — نفس زر ومايك لودو: الضغطة بتكتم مايكك انت بس ---------- */
+const V={pc:null, mic:null, on:false, muted:false};
+function vScreen(){ const el=[...document.querySelectorAll('.screen')].find(s=>s.classList.contains('on')); return el?el.id:''; }
+function vShow(){ const pill=$('#vpill'); if(!pill) return; pill.hidden = !(S && S.mode==='online' && ['s-q','s-players','s-result'].includes(vScreen())); }
+function vSay(t){ const el=$('#vpill-say'); if(!el) return; if(t){ el.textContent=t; el.hidden=false; } else { el.hidden=true; el.textContent=''; } }
+function vPaint(){
+  const b=$('#vpill-btn'); if(!b) return;
+  b.classList.toggle('live', !!V.on && !V.muted);
+  b.classList.toggle('mute', !!V.on && !!V.muted);
+  const t=$('#vpill-txt'); if(t) t.textContent = !V.on ? 'الصوت' : (V.muted ? 'المايك مكتوم' : 'الصوت شغال');
+}
+async function vMic(){
+  if(V.mic) return true;
+  try{ V.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); return true; }
+  catch(e){ toast('محتاجين إذن المايك من إعدادات المتصفح'); return false; }
+}
+function vPc(){
+  if(V.pc) return V.pc;
+  const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});
+  pc.onicecandidate=e=>{ if(e.candidate) send({t:'vgice', c:e.candidate}); };
+  pc.ontrack=e=>{
+    try{
+      const box=$('#vremotes'); box.innerHTML='';
+      const a=document.createElement('audio'); a.autoplay=true; a.setAttribute('playsinline','');
+      a.srcObject=e.streams[0]; box.appendChild(a); a.play().catch(()=>{});
+    }catch(_){}
+  };
+  V.pc=pc; return pc;
+}
+function vAddTracks(){
+  if(!V.mic || !V.pc) return;
+  const has=V.pc.getSenders().map(s=>s.track);
+  V.mic.getAudioTracks().forEach(t=>{ if(!has.includes(t)){ try{ V.pc.addTrack(t,V.mic); }catch(e){} } });
+}
+function vSetMuted(m){ V.muted=!!m; try{ V.mic && V.mic.getAudioTracks().forEach(t=>{ t.enabled=!V.muted; }); }catch(e){} vPaint(); }
+async function vOpen(){
+  if(V.on) return;
+  if(!await vMic()) return;
+  vPc(); vAddTracks(); V.on=true; vSetMuted(false);
+  vSay('الصوت مفتوح — اتكلم عادي'); setTimeout(()=>vSay(''),2200);
+  if(!V.pc.remoteDescription){ try{ const off=await V.pc.createOffer(); await V.pc.setLocalDescription(off); send({t:'vgoff', from:me.id, sdp:V.pc.localDescription}); }catch(e){} }
+}
+function vToggle(){
+  if(!V.on) return vOpen();
+  vSetMuted(!V.muted);
+  vSay(V.muted ? 'المايك بتاعك بس اتكتم — الباقي زي ما هو' : 'المايك رجع شغال'); setTimeout(()=>vSay(''),2200);
+}
+async function vOnOffer(from, sdp){
+  if(!await vMic()) return;
+  vPc(); vAddTracks(); V.on=true;
+  try{ await V.pc.setRemoteDescription(sdp); const ans=await V.pc.createAnswer(); await V.pc.setLocalDescription(ans); send({t:'vgans', from:me.id, sdp:V.pc.localDescription}); vSetMuted(false); }catch(e){}
+}
+async function vOnAnswer(from, sdp){ if(!V.pc) return; try{ await V.pc.setRemoteDescription(sdp); }catch(e){} }
+async function vOnIce(from, c){ if(!V.pc) return; try{ await V.pc.addIceCandidate(c); }catch(e){} }
+function vTeardown(){ try{ V.pc&&V.pc.close(); }catch(e){} V.pc=null; V.on=false; V.muted=false; try{ V.mic&&V.mic.getAudioTracks().forEach(t=>{t.enabled=false;t.stop();}); }catch(e){} V.mic=null; try{ const b=$('#vremotes'); if(b) b.innerHTML=''; }catch(e){} vPaint(); }
+$('#vpill-btn').addEventListener('click', vToggle);
+window.__v = V;
+
+/* ---------- أونلاين ---------- *//* ---------- أونلاين ---------- */
 async function loadSb(){ if(window.supabase) return true;
   return new Promise(res=>{ const s=document.createElement('script');
     s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
@@ -746,8 +905,8 @@ async function connect(room){
     setTimeout(()=>{ if(!done){ done=true; res(false); } },9000); });
 }
 function send(o){ if(chan){ try{ chan.send({type:'broadcast',event:'msg',payload:o}); }catch(e){} } }
-function leaveRoom(){ stopClock(); if(chan){ try{ chan.unsubscribe(); sb&&sb.removeChannel(chan); }catch(e){} chan=null; } }
-function publicState(){ return {phase:S.phase,q:S.q,nq:S.nq,letter:S.letter,cat:S.cat,players:S.players,answers:S.answers,used:S.used,totals:S.totals,scores:S.scores,chat:S.chat,msLeft:Math.max(0,deadline-Date.now())}; }
+function leaveRoom(){ stopClock(); try{ vTeardown(); }catch(e){} if(chan){ try{ chan.unsubscribe(); sb&&sb.removeChannel(chan); }catch(e){} chan=null; } }
+function publicState(){ return {phase:S.phase,q:S.q,nq:S.nq,letter:S.letter,cat:S.cat,catPick:S.catPick,letterMode:S.letterMode,players:S.players,answers:S.answers,used:S.used,totals:S.totals,scores:S.scores,chat:S.chat,msLeft:Math.max(0,deadline-Date.now())}; }
 function broadcastState(){ send({t:'state', s:publicState()}); }
 
 $('#do-host').addEventListener('click', async ()=>{
@@ -755,6 +914,7 @@ $('#do-host').addEventListener('click', async ()=>{
   me.name=nm; S=baseState('online'); S.role='host';
   S.players=[{id:me.id,name:nm}]; S.totals[me.id]=0; S.used[me.id]=[];
   S.nq=+$('#on-nq').value; S.secs=+$('#on-secs').value;
+  S.catPick=pick.cat; S.letterMode=modeOf(pick.cat);
   S.room=code5(); show('s-lobby'); $('#room-code').textContent=S.room; renderRoster();
   const ok=await connect(S.room); if(!ok) toast('الاتصال مش راضي يظبط — جرّب تاني');
 });
@@ -779,6 +939,9 @@ function renderRoster(){
 }
 function onMsg(m){
   if(!m||!m.t) return;
+  if(m.t==='vgoff'){ vOnOffer(m.from, m.sdp); return; }
+  if(m.t==='vgans'){ vOnAnswer(m.from, m.sdp); return; }
+  if(m.t==='vgice'){ vOnIce(m.from, m.c); return; }
   if(S && S.role==='host'){
     if(m.t==='hello'){
       if(S.players.length>=2){ send({t:'full'}); return; }
@@ -789,10 +952,10 @@ function onMsg(m){
     if(m.t==='answers'){
       if(S.phase!=='question') return;
       S.answers[m.id]={word:m.word||'', wager:m.wager||null};
-      if(m.wager) S.used[m.id].push(m.wager);
+      if(m.wager) markUsed(m.id, m.wager);
       if(S.players.every(p=>S.answers[p.id])) hostEndQuestion(); else broadcastState();
     }
-    if(m.t==='chat'){ S.chat.push({id:m.id,name:(S.players.find(p=>p.id===m.id)||{}).name||(m.name||'لاعب'),text:String(m.text||'').slice(0,140)}); if($('#s-chat').classList.contains('on')) renderChat(); broadcastState(); }
+    if(m.t==='chat'){ S.chat.push({id:m.id,name:(S.players.find(p=>p.id===m.id)||{}).name||(m.name||'لاعب'),text:String(m.text||'').slice(0,140)}); if($('#s-chat').classList.contains('on')) renderChat(); paintChatBadges(); broadcastState(); }
     return;
   }
   if(m.t==='welcome'){ me.id=m.id; S.room=m.room||S.room; S.phase='lobby';
@@ -805,7 +968,9 @@ function applyState(st){
   if(!st) return;
   const prev=S.phase;
   S.phase=st.phase; S.q=st.q; S.nq=st.nq; S.letter=st.letter; S.cat=st.cat;
+  if(st.catPick) S.catPick=st.catPick; if(st.letterMode) S.letterMode=st.letterMode;
   S.players=st.players||S.players; S.answers=st.answers||{}; S.used=st.used||{}; S.totals=st.totals||{}; S.scores=st.scores||{}; S.chat=st.chat||[];
+  paintChatBadges();
   if(S.phase==='ready'){ showPass(); return; }
   if(S.phase==='question'){
     if($('#s-chat').classList.contains('on')){
@@ -841,6 +1006,7 @@ function sendAnswers(){
   stopClock();
   send({t:'answers', id:me.id, word:readAnswer(), wager:sel});
   S.answers[me.id]={word:readAnswer(), wager:sel};
+  markUsed(me.id, sel);
   $('#q-send').disabled=true; $('#q-send').textContent='اتبعتت — مستنيين الباقي';
 }
 
