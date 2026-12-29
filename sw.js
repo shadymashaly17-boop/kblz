@@ -2,7 +2,7 @@
    بيخزّن صفحات اللعبة وأصولها أول مرة تتفتح، وبعد كده الموقع يفتح ويتلعب أوفلاين.
    ملاحظة مهمة عند النشر: لو غيّرت أي ملف من الموقع، زوّد VERSION هنا
    وزوّد «الإصدار» في index.html (ونفس الرقم في app2.js) عشان الكاش يتجدد. */
-const VERSION = '85';
+const VERSION = '86';
 const CACHE = 'kblz-shell-v' + VERSION;
 const PREFIX = 'kblz-shell-';
 const root = new URL('./', self.registration.scope);
@@ -18,6 +18,24 @@ const SHELL = [
   './mqtt-local.js',
   './quiz.html',
   './atobis.html',
+  './sounds/meme/m01.mp3',
+  './sounds/meme/m02.mp3',
+  './sounds/meme/m03.mp3',
+  './sounds/meme/m04.mp3',
+  './sounds/meme/m05.mp3',
+  './sounds/meme/m06.mp3',
+  './sounds/meme/m07.mp3',
+  './sounds/meme/m08.mp3',
+  './sounds/meme/m09.mp3',
+  './sounds/meme/m10.mp3',
+  './sounds/meme/m11.mp3',
+  './sounds/meme/m12.mp3',
+  './sounds/meme/m13.mp3',
+  './sounds/meme/m14.mp3',
+  './sounds/meme/m15.mp3',
+  './sounds/meme/m16.mp3',
+  './sounds/meme/m17.mp3',
+  './sounds/meme/m18.mp3',,
   './quiz.js',
   './quiz-data.js',
   './manifest.webmanifest',
