@@ -521,7 +521,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٧٩</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٨١</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -568,7 +568,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٧٩ · آخر تحديث: <time datetime="2026-12-29">٢٩ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٨١ · آخر تحديث: <time datetime="2026-12-29">٢٩ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -1164,6 +1164,96 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 <script src="app2.js"></script>
 <script src="sb-config.js"></script>
 <script src="sb.js"></script>
-<script data-keep>try{(function(){var h=document.getElementById("s-home"),n=document.getElementById("bnav");if(!h||!n)return;var bp=document.querySelector(".brand");if(bp&&bp.parentElement){bp.parentElement.style.background="var(--bg)";bp.parentElement.style.backgroundImage="none"}var f=function(){n.style.display=h.classList.contains("on")?"none":""};f();new MutationObserver(f).observe(h,{attributes:true,attributeFilter:["class"]})})()}catch(e){}</script></body>
- </html>
+<script data-keep>try{(function(){var h=document.getElementById("s-home"),n=document.getElementById("bnav");if(!h||!n)return;var bp=document.querySelector(".brand");if(bp&&bp.parentElement){bp.parentElement.style.background="var(--bg)";bp.parentElement.style.backgroundImage="none"}var f=function(){n.style.display=h.classList.contains("on")?"none":""};f();new MutationObserver(f).observe(h,{attributes:true,attributeFilter:["class"]})})()}catch(e){}</script><style id="v80-fix">
+/* ==== v80: شاشة اللعبة تاخد الشاشة كلها + زر صوت واحد ==== */
+#s-ludo.on{display:flex!important;flex-direction:column;height:calc(100dvh - var(--bnavh,64px));min-height:0;overflow:hidden;padding-bottom:0!important;justify-content:flex-start}
+#s-ludo #ludo-root{flex:1 1 auto!important;min-height:0!important;height:auto!important;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0!important}
+#s-ludo #ludo-cv{margin:0 auto!important;flex:0 0 auto;max-width:100%}
+#s-ludo #ld-die{display:none!important}
+#s-ludo .ldtipin{display:none!important}
+#s-ludo .ldrow{margin-top:2px!important;gap:8px!important}
+#s-ludo .ldplayers{margin-top:6px!important}
+#s-ludo #ludo-act{margin-top:6px!important}
+#s-ludo .ldnet{margin-top:4px!important;padding:4px 10px!important;font-size:12.5px!important}
+#s-ludo .ldhelp{margin-top:4px!important;padding:5px 10px!important;font-size:12.5px!important}
+#s-ludo .lddice{min-height:48px!important}
+/* زر الصوت: ضغطة تفتح وضغطة تقفل */
+#ptt-wrap{left:12px!important;bottom:calc(var(--bnavh,64px) + 12px)!important;top:auto!important;transform:none!important;z-index:62!important;flex-direction:row!important}
+#ptt-wrap #ptt-mute,#ptt-wrap #ptt-deaf,#ptt-wrap #ptt-btn{display:none!important}
+#ptt-wrap #ptt-call{width:auto!important;height:48px!important;min-width:0!important;border-radius:999px!important;padding:0 16px 0 14px!important;
+ font-size:15px!important;font-weight:800!important;display:flex!important;align-items:center!important;gap:8px!important;
+ background:#1a0b2e!important;color:#fff!important;border:0!important;box-shadow:0 10px 24px rgba(26,11,46,.35)!important;font-family:inherit!important}
+#ptt-wrap #ptt-call::before{content:"🎙";font-size:17px;line-height:1}
+#ptt-wrap #ptt-call.live{background:#ff5c8a!important}
+#ptt-wrap #ptt-call.live::after{content:"";width:9px;height:9px;border-radius:50%;background:#fff;animation:v80pulse 1.1s infinite}
+@keyframes v80pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+#ptt-say{left:12px!important;bottom:calc(var(--bnavh,64px) + 66px)!important;top:auto!important}
+</style>
+<script>
+try{(function(){
+  var BNAV=function(){var n=document.getElementById('bnav');if(!n)return 64;return getComputedStyle(n).display==='none'?0:(n.getBoundingClientRect().height||64);};
+  var syncBnav=function(){document.documentElement.style.setProperty('--bnavh',BNAV()+'px');};
+  function fitLudo(){
+    var scr=document.getElementById('s-ludo'); if(!scr||!scr.classList.contains('on'))return;
+    syncBnav();
+    var cv=document.getElementById('ludo-cv'),root=document.getElementById('ludo-root');
+    if(!cv||!root)return;
+    var rr=root.getBoundingClientRect(),cs=getComputedStyle(root);
+    var used=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+    for(var i=0;i<root.children.length;i++){var c=root.children[i];if(c===cv)continue;var cst=getComputedStyle(c);if(cst.display==='none'||cst.position==='fixed')continue;
+      used+=c.getBoundingClientRect().height+(parseFloat(cst.marginTop)||0)+(parseFloat(cst.marginBottom)||0);}
+    var availW=rr.width-((parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0));
+    var availH=rr.height-used-2;
+    var s=Math.max(150,Math.floor(Math.min(availW,availH)));
+    if(Math.abs((parseFloat(cv.style.width)||0)-s)>1||Math.abs((parseFloat(cv.style.height)||0)-s)>1){cv.style.width=s+'px';cv.style.height=s+'px';}
+  }
+  var raf=0;function soon(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{fitLudo()}catch(e){}});}
+  window.addEventListener('resize',soon);window.addEventListener('orientationchange',soon);
+  document.addEventListener('DOMContentLoaded',soon);
+  var mo=new MutationObserver(soon);
+  var watch=function(){var root=document.getElementById('ludo-root'),scr=document.getElementById('s-ludo');
+    if(root&&!root.__w){root.__w=1;mo.observe(root,{childList:true});}
+    if(scr&&!scr.__w){scr.__w=1;mo.observe(scr,{attributes:true,attributeFilter:['class']});}
+    var on=scr&&scr.classList.contains('on');
+    document.body.classList.toggle('v80-ludo',!!on);
+    if(on)soon();};
+  setInterval(watch,700);watch();
+  var b=document.createElement('style');b.textContent='body.v80-ludo{overflow:hidden!important}';document.head.appendChild(b);
+  /* حالة زر الصوت */
+  setInterval(function(){
+    var btn=document.getElementById('ptt-call');if(!btn)return;
+    var on=!!(window.__vo&&window.__vo.on);
+    btn.classList.toggle('live',on);
+    var t=on?'الصوت شغال':'الصوت مقفول';
+    if(btn.textContent!==t)btn.textContent=t;
+    btn.setAttribute('aria-label',on?'اقفل الصوت':'افتح الصوت');
+    btn.onclick=function(){try{window.__vo&&(window.__vo.on?window.__vo.close():window.__vo.open())}catch(e){}};
+    var mb=document.getElementById('meme-btn');
+    var scr=document.getElementById('s-ludo')||document.getElementById('s-gmpick');
+    if(mb&&scr&&scr.classList.contains('on'))mb.classList.add('on');
+  },600);
+  /* أصوات خلفية حسب مود الميم */
+  var AC=null;function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+  function crowd(a,dur,gain,freq){try{var n=Math.max(1,Math.floor(a.sampleRate*dur)),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<n;i++){var t=i/n;d[i]=(Math.random()*2-1)*(1-t)*(0.55+0.45*Math.sin(i*0.0021));}
+    var src=a.createBufferSource();src.buffer=buf;var bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq||700;bp.Q.value=0.8;
+    var g=a.createGain();g.gain.value=gain||0.05;src.connect(bp);bp.connect(g);g.connect(a.destination);src.start();}catch(e){}}
+  function claps(a,n,span,freq){for(var i=0;i<n;i++){var t=i*(span/n)+Math.random()*0.02;crowd(a,0.06,0.055,t*0+ (0),freq||2400);} }
+  function hit(a,dur,gain,freq,when){try{var t=a.currentTime+(when||0),n=Math.max(1,Math.floor(a.sampleRate*dur)),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<n;i++){var k=i/n;d[i]=(Math.random()*2-1)*(1-k);}
+    var src=a.createBufferSource();src.buffer=buf;var bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=1.2;
+    var g=a.createGain();g.gain.value=gain;src.connect(bp);bp.connect(g);g.connect(a.destination);src.start(t);}catch(e){}}
+  window.__mood=function(kind){
+    var a=ac();if(!a||!kind)return;
+    if(kind==='laugh'){crowd(a,0.75,0.045,750);for(var i=0;i<6;i++)hit(a,0.08,0.05,900+i*90,i*0.11);}
+    else if(kind==='applause'){crowd(a,1.1,0.05,900);for(var j=0;j<16;j++)hit(a,0.07,0.06,2300+Math.random()*900,j*0.06);}
+    else if(kind==='wah'){crowd(a,0.85,0.04,420);for(var k=0;k<3;k++)hit(a,0.12,0.05,300,k*0.22);}
+    else if(kind==='drum'){crowd(a,0.5,0.045,600);for(var m=0;m<4;m++)hit(a,0.07,0.06,500,m*0.12);}
+    else {crowd(a,0.35,0.04,800);hit(a,0.06,0.05,1800,0);hit(a,0.06,0.04,1800,0.12);}
+  };
+})()}catch(e){}
+</script>
 
+<style id="v81-fix">#netbar{position:sticky;top:6px;z-index:70;backdrop-filter:blur(6px)}</style>
+</body>
+ </html>
