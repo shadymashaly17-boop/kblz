@@ -168,6 +168,9 @@ input:focus,textarea:focus{border-color:var(--purple);background:#fff}
   border-radius:13px;padding:9px 12px;font-size:13.5px;font-weight:900;margin-bottom:9px;color:#fff}
 .timer{font-variant-numeric:tabular-nums;direction:ltr;font-size:15px}
 .timer.low{color:#ffd0b8}
+.qimgwrap{margin:2px 0 10px}
+.qimg{display:block;width:100%;max-height:40vh;object-fit:cover;border-radius:16px;background:#efe7f6}
+.qcredit{font-size:10.5px;font-weight:700;opacity:.55;margin-top:4px;text-align:left;direction:ltr}
 .imgsym{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','KablzArabic',sans-serif;font-size:76px;text-align:center;line-height:1.15;margin:2px 0 8px;filter:drop-shadow(0 8px 16px rgba(40,0,88,.18))}
 .reveal{display:flex;flex-direction:column;gap:6px;margin-top:9px}
 .rline{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:7px 11px;border-radius:11px;
@@ -273,6 +276,8 @@ input:focus,textarea:focus{border-color:var(--purple);background:#fff}
         </div>
         <label style="margin-top:14px">عدد الأسئلة</label>
         <div class="chips" id="count-chips"></div>
+        <label style="margin-top:14px" id="qlevel-lab" hidden>مستوى الأسئلة</label>
+        <div class="chips" id="qlevel-chips" hidden></div>
         <label style="margin-top:14px">وقت السؤال</label>
         <div class="chips" id="time-chips"></div>
       </div>
