@@ -187,15 +187,20 @@
   function fromPack(p) {
     if (!p) return [];
     if (p.img) return D.img.map(function (q, i) {
-      return { q: q.q, o: q.o.slice(), a: q.a, cat: "img", sym: q.sym, id: "img:" + i };
+      return { q: q.q, o: q.o.slice(), a: q.a, cat: "img", img: q.img, lvl: q.lvl, credit: q.credit, id: "img:" + i };
     });
     if (p.qs && p.qs.length) return p.qs.map(function (q, i) {
       return { q: q.q, o: q.o.slice(), a: q.a, cat: "pack", id: "p:" + i };
     });
     return allFromCats(p.cats || []);
   }
-  function pickQuestions(cats, count) {
-    var pool = S.pack ? fromPack(S.pack) : allFromCats(cats && cats.length ? cats : D.cats.map(function (c) { return c.k; }));
+  function pickQuestions(cats, count, level) {
+    var all = S.pack ? fromPack(S.pack) : allFromCats(cats && cats.length ? cats : D.cats.map(function (c) { return c.k; }));
+    var pool = all;
+    if (level != null && level >= 0) {
+      var lv = all.filter(function (q) { return q.lvl === level; });
+      if (lv.length >= count) pool = lv;
+    }
     var fresh = pool.filter(function (q) { return !S.seen[q.id]; });
     if (fresh.length < count) { S.seen = {}; fresh = pool; }
     shuffle(fresh);
@@ -211,7 +216,7 @@
   }
 
   /* ---------- الإعداد ---------- */
-  var draft = { cats: D.cats.map(function (c) { return c.k; }), count: 10, time: 20, names: [], bots: 1, level: 1 };
+  var draft = { cats: D.cats.map(function (c) { return c.k; }), count: 10, time: 20, names: [], bots: 1, level: 1, qlevel: -1 };
   function renderSetup() {
     var cc = $("#cat-chips"); clear(cc);
     D.cats.forEach(function (c) {
@@ -232,6 +237,19 @@
       b.onclick = function () { draft.count = n; sfx("tap"); renderSetup(); };
       nc.appendChild(b);
     });
+    var qlc = $("#qlevel-chips"), qll = $("#qlevel-lab");
+    var hasLv = !!(S.pack && S.pack.img);
+    if (qlc) {
+      qlc.hidden = !hasLv;
+      if (qll) qll.hidden = !hasLv;
+      clear(qlc);
+      if (hasLv) [["الكل", -1], ["سهل", 0], ["متوسط", 1], ["صعب", 2]].forEach(function (o) {
+        var b = el("button", "chip" + (draft.qlevel === o[1] ? " on" : ""), o[0]);
+        b.type = "button";
+        b.onclick = function () { draft.qlevel = o[1]; sfx("tap"); renderSetup(); };
+        qlc.appendChild(b);
+      });
+    }
     var tc = $("#time-chips"); clear(tc);
     [{ n: 0, t: "بدون وقت" }, { n: 15, t: "١٥ ثانية" }, { n: 30, t: "٣٠ ثانية" }].forEach(function (o) {
       var b = el("button", "chip" + (draft.time === o.n ? " on" : ""), o.t);
@@ -302,9 +320,18 @@
     wrap.appendChild(row);
     return wrap;
   }
+  function imgBox(q) {
+    var wrap = el("div", "qimgwrap");
+    var im = el("img", "qimg");
+    im.src = q.img; im.alt = ""; im.decoding = "async";
+    wrap.appendChild(im);
+    if (q.credit) wrap.appendChild(el("div", "qcredit", q.credit));
+    return wrap;
+  }
   function qCard(q) {
     var card = el("div", "card");
-    if (q.sym) card.appendChild(el("div", "imgsym", q.sym));
+    if (q.img) card.appendChild(imgBox(q));
+    else if (q.sym) card.appendChild(el("div", "imgsym", q.sym));
     card.appendChild(el("div", "q", q.q));
     return card;
   }
@@ -379,7 +406,8 @@
     var q = S.qs[S.qi], box = cardBox(); clear(box);
     $("#play-turn").hidden = true;
     var card = el("div", "card");
-    if (q.sym) card.appendChild(el("div", "imgsym", q.sym));
+    if (q.img) card.appendChild(imgBox(q));
+    else if (q.sym) card.appendChild(el("div", "imgsym", q.sym));
     card.appendChild(el("div", "q", q.q));
     var opts = el("div", "opts");
     q.o.forEach(function (txt, i) {
@@ -611,7 +639,7 @@
     S.mode = "local"; S.role = "host";
     S.myId = "me";
     S.players = names.map(function (n, i) { return { id: "L" + i, name: n, score: 0, bot: false }; });
-    S.qs = pickQuestions(draft.cats, draft.count);
+    S.qs = pickQuestions(draft.cats, draft.count, draft.qlevel);
     S.qi = 0; S.local.turn = 0; S.local.picks = {}; S.local.wagers = {};
     S.answers = {}; S.wagers = {};
     S.phase = "q";
@@ -1093,7 +1121,7 @@
   function hostCreate() {
     var name = String($("#my-name").value || "").trim() || "المضيف";
     S.me = name; lsSet(K_NAME, name);
-    S.settings = { cats: draft.cats.slice(), count: draft.count, time: draft.time };
+    S.settings = { cats: draft.cats.slice(), count: draft.count, time: draft.time, qlevel: draft.qlevel };
     S.mode = "online"; S.role = "host"; S.pack = S.pack || null;
     S.myId = rid(10);
     S.room = roomCode();
@@ -1165,7 +1193,7 @@
   function soloStart() {
     var name = String($("#my-name").value || "").trim() || "إنت";
     S.me = name; lsSet(K_NAME, name);
-    S.settings = { cats: draft.cats.slice(), count: draft.count, time: draft.time };
+    S.settings = { cats: draft.cats.slice(), count: draft.count, time: draft.time, qlevel: draft.qlevel };
     S.mode = "solo"; S.role = "host";
     S.myId = "me";
     S.players = [{ id: "me", name: name, score: 0, bot: false }];
@@ -1176,7 +1204,7 @@
       used[nm] = 1;
       S.players.push({ id: "bot" + i, name: nm, score: 0, bot: true, av: BOT_AV[i] });
     }
-    S.qs = pickQuestions(draft.cats, draft.count);
+    S.qs = pickQuestions(draft.cats, draft.count, draft.qlevel);
     S.qi = 0; S.answers = {}; S.wagers = {};
     go("play");
     beginQuestion();
@@ -1184,7 +1212,7 @@
   }
   function hostStartGame() {
     if (S.players.length < 2) { toast("محتاج لاعب تاني على الأقل"); return; }
-    S.qs = pickQuestions(S.settings.cats, S.settings.count);
+    S.qs = pickQuestions(S.settings.cats, S.settings.count, S.settings.qlevel);
     S.qi = 0; S.answers = {}; S.wagers = {};
     go("play");
     beginQuestion();
