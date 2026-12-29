@@ -195,6 +195,21 @@ input:focus,textarea:focus{border-color:var(--purple);background:#fff}
 .catbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .cattag{font-size:11.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--ink)}
 </style>
+<style id="v84-quizfill">
+/* v84: شاشة اللعب تاخد الطول كله — الكارت يمتد لحد الشريط السفلي ومفيش فراغ ميت */
+#s-play{display:flex;flex-direction:column}
+#s-play #play-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#s-play #play-card>.card{flex:0 0 auto}
+#s-play #play-card>.card:only-child{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly;margin-bottom:0}
+#s-play #play-card .wgrid .wbtn{min-height:58px;font-size:20px}
+#s-play #play-card .recap-q{font-size:16px}
+.recap{background:var(--paper);border-radius:14px;padding:10px 12px;text-align:right}
+.recap-lab{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin-bottom:2px}
+.recap-q{font-size:15.5px;font-weight:900;color:var(--ink);line-height:1.45}
+.recap-pick{display:flex;align-items:center;gap:8px;margin-top:9px}
+.recap-pick .recap-lab{margin:0}
+.recap-a{display:inline-block;background:#E458B0;color:#fff;border-radius:999px;padding:4px 13px;font-size:13.5px;font-weight:900}
+</style>
 </head>
 <body data-screen="home">
 <div class="app">
