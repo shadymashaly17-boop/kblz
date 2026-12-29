@@ -521,7 +521,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٨٢</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٨٣</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -568,7 +568,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٨٢ · آخر تحديث: <time datetime="2026-12-29">٢٩ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٨٣ · آخر تحديث: <time datetime="2026-12-29">٢٩ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -1281,13 +1281,16 @@ try{(function(){
   mount();
   function gameOn(){var a=document.getElementById('s-ludo'),b=document.getElementById('s-gmpick');
     return (a&&a.classList.contains('on'))||(b&&b.classList.contains('on'));}
+  function flowOn(){var ids=['s-ludo','s-gmpick','s-lobby','s-wait','s-gstart'];
+    for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&e.classList.contains('on'))return true}return false}
   var shown=false;
   function tick(){
     mount();
     var live=gameOn();
     pill.classList.toggle('on',live);
     var nb=document.getElementById('netbar');
-    if(nb){ if(live){nb.style.display='none';} else if(nb.style.display==='none'){nb.style.display='';} }
+    var hide=flowOn();
+    if(nb){ if(hide){nb.style.display='none';} else if(nb.style.display==='none'){nb.style.display='';} }
     if(!live){hint.classList.remove('on');return;}
     var seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
     if(!seen&&!shown){shown=true;hint.classList.add('on');try{localStorage.setItem(KEY,'1')}catch(e){}
@@ -1357,5 +1360,25 @@ try{(function(){
 #s-ludo .ldlast{font-size:13px!important}
 #s-ludo .ldlast b{font-size:15px!important;color:#7a2f56!important}
 </style>
+<style id="v85-fix">
+html{height:100%}
+html,body{min-height:100dvh!important}
+body{padding-bottom:calc(var(--bnavh,76px) + env(safe-area-inset-bottom,0px))!important}
+#bnav{bottom:0!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+.wrap{min-height:calc(100dvh - var(--bnavh,76px) - env(safe-area-inset-bottom,0px))!important}
+.screen.on{min-height:calc(100dvh - var(--bnavh,76px) - env(safe-area-inset-bottom,0px))!important}
+#toast,.toast{top:auto!important;bottom:calc(var(--bnavh,76px) + env(safe-area-inset-bottom,0px) + 16px)!important}
+</style>
+<script>
+try{(function(){
+  function sync(){
+    var n=document.getElementById('bnav');
+    var h=(n&&getComputedStyle(n).display!=='none')?(n.getBoundingClientRect().height||76):0;
+    document.documentElement.style.setProperty('--bnavh',Math.round(h)+'px');
+  }
+  sync();window.addEventListener('resize',sync);window.addEventListener('orientationchange',sync);
+  setInterval(sync,800);
+})()}catch(e){}
+</script>
 </body>
  </html>
