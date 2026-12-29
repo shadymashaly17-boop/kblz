@@ -722,94 +722,40 @@
     localHandoff(0);
   }
 
-  /* ---------- الشبكة (بروكر عام مجاني) ---------- */
-  var BROKERS = [
-    "wss://broker.emqx.io:8084/mqtt",
-    "wss://broker.hivemq.com:8884/mqtt",
-    "wss://test.mosquitto.org:8081/mqtt",
-    "wss://broker.emqx.io:8083/mqtt"
-  ];
+  /* ---------- الشبكة (Supabase Realtime — نفس نظام لودو واتوبيس) ---------- */
   var net = { clients: [], started: false, ready: false, lastState: 0, topic: "", hb: null, retry: 0, sending: false };
 
-  function loadMqtt() {
-    if (window.mqtt) return Promise.resolve(window.mqtt);
-    return new Promise(function (res, rej) {
-      var s = document.createElement("script");
-      s.src = "mqtt-local.js";
-      s.onload = function () {
-        if (window.kblzMqttReady) window.kblzMqttReady.then(function () { res(window.mqtt); }, rej);
-        else if (window.mqtt) res(window.mqtt);
-        else rej(new Error("mqtt"));
-      };
-      s.onerror = function () { rej(new Error("mqtt-load")); };
-      document.head.appendChild(s);
-      setTimeout(function () { rej(new Error("mqtt-timeout")); }, 9000);
-    });
-  }
   function netConnect(topic, onReady) {
     net.topic = topic;
     net.ready = false;
     netSend.last = Date.now();
-    loadMqtt().then(function (mqtt) {
+    if (!window.__sbEnsure) { onReady && onReady(false); return; }
+    window.__kblzOnMsg = function (raw) {
+      try { onMessage(JSON.parse(raw)); } catch (e) {}
+    };
+    window.__sbEnsure(topic).then(function (ok) {
       if (net.topic !== topic) return;
-      net.clients.forEach(function (c) { try { c.end(true); } catch (e) {} });
-      net.clients = [];
-      BROKERS.forEach(function (url) {
-        var c;
-        try {
-          c = mqtt.connect(url, {
-            clientId: "lammaqz_" + Math.random().toString(16).slice(2, 10),
-            keepalive: 20, clean: true, connectTimeout: 8000,
-            reconnectPeriod: 3000, resubscribe: false, queueQoSZero: false
-          });
-        } catch (e) { return; }
-        c.on("connect", function () {
-          if (net.topic !== topic) return;
-          c.subscribed = false;
-          c.subscribe(topic, function (err) {
-            if (!err && net.topic === topic) {
-              c.subscribed = true;
-              if (!net.ready) { net.ready = true; onReady && onReady(true); }
-            }
-          });
-        });
-        c.on("message", function (t, payload) {
-          if (t !== topic || net.topic !== topic) return;
-          var m;
-          try { m = JSON.parse(payload.toString()); } catch (e) { return; }
-          if (!m || m.from === S.myId) return;
-          if (m.mid) {
-            net.seen = net.seen || {};
-            if (net.seen[m.mid]) return;
-            net.seen[m.mid] = Date.now();
-            var keys = Object.keys(net.seen);
-            if (keys.length > 400) keys.slice(0, 200).forEach(function (k) { delete net.seen[k]; });
-          }
-          onMessage(m);
-        });
-        c.on("close", function () { c.subscribed = false; });
-        c.on("error", function () {});
-        net.clients.push(c);
-      });
-      setTimeout(function () { if (!net.ready && net.topic === topic) onReady && onReady(false); }, 9000);
-    }).catch(function () { onReady && onReady(false); });
+      net.ready = !!ok;
+      onReady && onReady(!!ok);
+    }).catch(function () {
+      if (net.topic === topic) onReady && onReady(false);
+    });
   }
+
   function netSend(obj) {
-    if (S.mode !== "online" || !net.topic) return;
+    if (S.mode !== "online" || !net.topic) return 0;
     obj.t = "qz"; obj.from = S.myId; obj.room = S.room;
     obj.mid = rid(10);
-    var body = JSON.stringify(obj), n = 0;
-    net.clients.forEach(function (c) {
-      if (c.connected && c.subscribed) { try { c.publish(net.topic, body); n++; } catch (e) {} }
-    });
-    return n > 0;
+    if (window.__sbPublish && window.__sbPublish(obj)) return 1;
+    return 0;
   }
+
   function netClose() {
     net.topic = "";
     net.ready = false;
     if (net.hb) { clearInterval(net.hb); net.hb = null; }
-    net.clients.forEach(function (c) { try { c.end(true); } catch (e) {} });
     net.clients = [];
+    try { window.__kblzOnMsg = null; } catch (e) {}
   }
   function snapshot() {
     return {
