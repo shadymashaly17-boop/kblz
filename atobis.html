@@ -530,7 +530,7 @@ const SB_KEY='sb_publishable_SOPFC4f3cnCClfa8GIVhkg_Bw7KE1-Z';
 function norm(s){ return (s||'').trim().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' '); }
 function validFor(w,l){ const x=norm(w); if(!x) return false; const L=norm(l)[0]; if(x[0]===L) return true; if(x.startsWith('ال')&&x.length>2&&x[2]===L) return true; return false; }
 function uid(){ return 'u'+Math.random().toString(16).slice(2,9); }
-function code5(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<5;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+function code5(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s='B'; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
 function toast(m){ const t=$('#toast'); t.querySelector('div').textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function hideToast(){ const t=$('#toast'); if(t) t.classList.remove('show'); clearTimeout(toast._t); }
 const GAME_SCREENS=['s-q','s-players','s-result','s-pass'];
@@ -1010,6 +1010,28 @@ function sendAnswers(){
   $('#q-send').disabled=true; $('#q-send').textContent='اتبعتت — مستنيين الباقي';
 }
 
+</script>
+
+<script>
+(function(){
+  try{
+    var m=(location.search||"").match(/[?&]c=([A-Za-z0-9]{4,8})/);
+    if(!m) return;
+    var code=m[1].toUpperCase();
+    function click(el){ if(el){ try{el.click();}catch(e){} } }
+    setTimeout(function(){
+      click(document.getElementById('go-online'));
+      setTimeout(function(){
+        click(document.getElementById('do-join'));
+        setTimeout(function(){
+          var i=document.getElementById('join-code');
+          if(i){ i.value=code; i.dispatchEvent(new Event('input',{bubbles:true})); }
+          setTimeout(function(){ click(document.getElementById('do-join-now')); },300);
+        },500);
+      },400);
+    },500);
+  }catch(e){}
+})();
 </script>
 </body>
 </html>

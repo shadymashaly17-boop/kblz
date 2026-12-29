@@ -439,5 +439,26 @@ input:focus,textarea:focus{border-color:var(--purple);background:#fff}
 
 <script src="quiz-data.js"></script>
 <script src="quiz.js"></script>
+
+<script>
+(function(){
+  try{
+    var m=(location.search||"").match(/[?&]c=([A-Za-z0-9]{4,8})/);
+    if(!m) return;
+    var code=m[1].toUpperCase();
+    function click(el){ if(el){ try{el.click();}catch(e){} } }
+    setTimeout(function(){
+      click(document.getElementById('go-join'));
+      setTimeout(function(){
+        var n=document.getElementById('join-name');
+        if(n&&!n.value){ n.value='لاعب'; n.dispatchEvent(new Event('input',{bubbles:true})); }
+        var i=document.getElementById('join-code');
+        if(i){ i.value=code; i.dispatchEvent(new Event('input',{bubbles:true})); }
+        setTimeout(function(){ click(document.getElementById('join-go')); },300);
+      },500);
+    },500);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

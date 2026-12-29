@@ -521,7 +521,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٨٨</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٨٩</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -568,7 +568,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٨٨ · كل الشاشات كاملة + ١٤ فئة + مايك · آخر تحديث: <time datetime="2026-12-30">٣٠ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٨٩ · كل الشاشات كاملة + ١٤ فئة + مايك · آخر تحديث: <time datetime="2026-12-30">٣٠ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -1330,6 +1330,8 @@ try{(function(){
     document.getElementById('hj-go').onclick=function(){
       var code=(inp.value||'').trim().toUpperCase();
       if(code.length<4){inp.focus();return}
+      if(code.charAt(0)==='B'){location.href='atobis.html?c='+encodeURIComponent(code);return}
+      if(code.charAt(0)==='Q'){location.href='quiz.html?c='+encodeURIComponent(code);return}
       var nm=document.getElementById('my-name');if(nm&&!nm.value)nm.value='لاعب';
       var me=document.getElementById('gs-me');if(me&&!me.value){me.value=(nm&&nm.value)||'لاعب';me.dispatchEvent(new Event('input',{bubbles:true}))}
       var go=document.getElementById('go-local');if(go)go.click();

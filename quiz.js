@@ -50,7 +50,7 @@
     for (var i = 0; i < (n || 8); i++) s += A[Math.floor(Math.random() * A.length)];
     return s;
   }
-  function roomCode() { return rid(5); }
+  function roomCode() { return "Q" + rid(4); }
   var toastT;
   function toast(msg) {
     var box = $("#toast"); if (!box) return;
