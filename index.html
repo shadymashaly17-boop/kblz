@@ -521,7 +521,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٩٢</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٩٤</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -568,7 +568,7 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٩٢ · كل الشاشات كاملة + ١٤ فئة + مايك · آخر تحديث: <time datetime="2026-12-30">٣٠ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٩٤ · كل الشاشات كاملة + ١٤ فئة + مايك · آخر تحديث: <time datetime="2026-12-30">٣٠ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
@@ -1370,6 +1370,8 @@ body{padding-bottom:calc(var(--bnavh,76px) + env(safe-area-inset-bottom,0px))!im
 .wrap{min-height:calc(100dvh - var(--bnavh,76px) - env(safe-area-inset-bottom,0px))!important}
 .screen.on{min-height:calc(100dvh - var(--bnavh,76px) - env(safe-area-inset-bottom,0px))!important}
 #toast,.toast{top:auto!important;bottom:calc(var(--bnavh,76px) + env(safe-area-inset-bottom,0px) + 16px)!important}
+#meme-stage{position:fixed;left:0;right:0;top:8px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:9999}
+#s-ludo.on #ludo-act{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;min-height:0}
 </style>
 <script>
 try{(function(){
