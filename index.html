@@ -544,7 +544,17 @@ section.screen.on{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 body:has(#s-ludo.on) #navbtn{display:none!important}
 #s-ludo.on #ludo-root{justify-content:space-between!important}
 </style>
-</head>
+<style id="ludo-frame-v97">
+#s-ludo.on #ludo-root>.ldframe{order:3;flex:0 0 auto;align-self:center;padding:6px;border-radius:24px;position:relative;
+ background:linear-gradient(160deg,#FFF8FB 0%,#FDEBEF 55%,#FBE2EA 100%);
+ border:1px solid #F3CFDA;
+ box-shadow:0 12px 28px rgba(190,80,120,.16),0 1px 0 rgba(255,255,255,.9) inset}
+#s-ludo.on #ludo-root>.ldframe::before{content:"";position:absolute;inset:4px;border-radius:22px;
+ border:1px solid rgba(212,166,90,.55);pointer-events:none}
+#s-ludo.on #ludo-root>.ldframe::after{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;
+ background:radial-gradient(circle at 10px 10px,rgba(212,166,90,.75) 0 2.2px,transparent 3px),radial-gradient(circle at calc(100% - 10px) 10px,rgba(212,166,90,.75) 0 2.2px,transparent 3px),radial-gradient(circle at 10px calc(100% - 10px),rgba(212,166,90,.75) 0 2.2px,transparent 3px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),rgba(212,166,90,.75) 0 2.2px,transparent 3px),radial-gradient(circle at 12% 10%,rgba(255,255,255,.9),transparent 26%),radial-gradient(circle at 88% 92%,rgba(255,214,228,.55),transparent 30%)}
+#s-ludo.on #ludo-root>.ldframe>.ludocv{display:block;border-radius:18px;background:#fff;width:calc(100vw - 40px)!important;max-width:420px!important;height:auto!important;aspect-ratio:1/1!important}
+</style></head>
 <body>
 <div class="aurora" aria-hidden="true"><i class="spark" style="--x:6%;--y:15%;--size:9px;--dur:12s;--delay:-1s">✦</i><i class="spark" style="--x:84%;--y:9%;--size:12px;--dur:14s;--delay:-4s">♡</i><i class="spark" style="--x:71%;--y:29%;--size:7px;--dur:16s;--delay:-7s">✧</i><i class="spark" style="--x:16%;--y:43%;--size:11px;--dur:18s;--delay:-10s">♡</i><i class="spark" style="--x:92%;--y:59%;--size:8px;--dur:20s;--delay:-13s">✦</i><i class="spark" style="--x:7%;--y:74%;--size:12px;--dur:22s;--delay:-16s">✧</i><i class="spark" style="--x:78%;--y:88%;--size:10px;--dur:24s;--delay:-19s">♡</i><i class="spark" style="--x:43%;--y:7%;--size:7px;--dur:26s;--delay:-22s">✦</i></div>
 <div class="wrap">
@@ -553,7 +563,7 @@ body:has(#s-ludo.on) #navbtn{display:none!important}
   <div class="sheet" id="navsheet" role="dialog" aria-modal="true" aria-label="قائمة التنقل" hidden>
     <div class="sheet-in">
       <div class="title">فين تحب تروح؟</div>
-      <div class="buildline"><span id="build-line">الإصدار ٩٦</span><button id="nav-update" type="button">حدّث النسخة</button></div>
+      <div class="buildline"><span id="build-line">الإصدار ٩٧</span><button id="nav-update" type="button">حدّث النسخة</button></div>
       <button class="btn ghost" id="nav-back" type="button">↩️ رجوع للشاشة اللي قبلها</button>
       <button class="btn ghost" id="nav-home" type="button">🏠 القائمة الرئيسية</button>
       <button class="btn" id="nav-exit" type="button">🚪 اخرج من الجولة</button>
@@ -600,7 +610,7 @@ body:has(#s-ludo.on) #navbtn{display:none!important}
     </div>
     <div class="spacer"></div>
     <div class="foot">على موبايل واحد: على جهازك · أونلاين: عبر سيرفر عام للتجربة</div>
-    <p class="home-version" id="home-version">الإصدار ٩٦ · كل الشاشات كاملة + ١٤ فئة + مايك · آخر تحديث: <time datetime="2026-12-30">٣٠ ديسمبر ٢٠٢٦</time></p>
+    <p class="home-version" id="home-version">الإصدار ٩٧ · كل الشاشات كاملة + ١٤ فئة + مايك · آخر تحديث: <time datetime="2026-12-30">٣٠ ديسمبر ٢٠٢٦</time></p>
   </section>
 
   <section class="screen" id="s-names">
