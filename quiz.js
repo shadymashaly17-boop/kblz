@@ -769,8 +769,89 @@
     if (S.mode !== "online" || S.role !== "host") return;
     netSend(Object.assign({ k: "state" }, snapshot()));
   }
+  /* ---------- الصوت: مايك بين اللاعبين (نفس بروتوكول لودو) ---------- */
+  var VH = { pc: null, mic: null, el: null, on: false, state: "idle" };
+  function vSend(obj) {
+    if (S.mode !== "online" || !net.topic) return 0;
+    obj.from = S.myId; obj.room = S.room;
+    try { if (window.__sbPublish && window.__sbPublish(obj)) return 1; } catch (e) {}
+    return 0;
+  }
+  function vEl() {
+    if (!VH.el) { try { var a = new Audio(); a.autoplay = true; a.setAttribute("playsinline", ""); VH.el = a; } catch (e) {} }
+    return VH.el;
+  }
+  function vMic() {
+    if (VH.mic) return Promise.resolve(VH.mic);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error("no mic"));
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false })
+      .then(function (st) { VH.mic = st; return st; });
+  }
+  function vPc() {
+    var pc = new RTCPeerConnection({ iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] });
+    pc.onicecandidate = function (e) { if (e.candidate) vSend({ t: "vgice", c: e.candidate }); };
+    pc.ontrack = function (e) { try { var el = vEl(); el.srcObject = e.streams[0]; var p = el.play(); if (p && p.catch) p.catch(function () {}); } catch (_) {} };
+    pc.onconnectionstatechange = function () { VH.state = pc.connectionState; vUi(); };
+    return pc;
+  }
+  function vUi() {
+    var b = $("#voice-btn"); if (!b) return;
+    b.classList.toggle("live", !!VH.on);
+    b.setAttribute("data-st", VH.state || "");
+    b.title = VH.on ? "اقفل الصوت" : "افتح الصوت";
+  }
+  function vOpen() {
+    vMic().then(function (st) {
+      VH.on = true;
+      try {
+        if (!VH.pc) {
+          VH.pc = vPc();
+          st.getAudioTracks().forEach(function (t) { try { VH.pc.addTrack(t, st); } catch (_) {} });
+          if (S.role === "host") {
+            VH.pc.createOffer().then(function (off) {
+              return VH.pc.setLocalDescription(off);
+            }).then(function () { vSend({ t: "vgoff", sdp: VH.pc.localDescription }); }).catch(function () {});
+          }
+        }
+      } catch (_) {}
+      vUi(); toast("المايك مفتوح — اتكلم عادي");
+    }).catch(function () { toast("محتاجين إذن المايك من إعدادات المتصفح"); });
+  }
+  function vClose() {
+    VH.on = false;
+    try { if (VH.mic) VH.mic.getAudioTracks().forEach(function (t) { t.enabled = false; }); } catch (_) {}
+    try { if (VH.pc) VH.pc.close(); } catch (_) {}
+    VH.pc = null;
+    try { if (VH.el) VH.el.srcObject = null; } catch (_) {}
+    vSend({ t: "vgend" });
+    VH.state = "closed"; vUi(); toast("الصوت اتقفل");
+  }
+  function vSignal(m) {
+    var t = m.t;
+    if (t === "vgoff" && m.sdp) {
+      (async function () {
+        try {
+          if (!VH.pc) {
+            VH.pc = vPc();
+            try { var st = await vMic(); st.getAudioTracks().forEach(function (tr) { VH.pc.addTrack(tr, st); }); } catch (_) {}
+          }
+          await VH.pc.setRemoteDescription(new RTCSessionDescription(m.sdp));
+          var ans = await VH.pc.createAnswer();
+          await VH.pc.setLocalDescription(ans);
+          vSend({ t: "vgans", sdp: VH.pc.localDescription });
+        } catch (_) {}
+      })();
+      return;
+    }
+    if (t === "vgans" && m.sdp) { try { VH.pc && VH.pc.setRemoteDescription(new RTCSessionDescription(m.sdp)).catch(function(){}); } catch (_) {} return; }
+    if (t === "vgice" && m.c) { try { VH.pc && m.c && VH.pc.addIceCandidate(new RTCIceCandidate(m.c)).catch(function(){}); } catch (_) {} return; }
+    if (t === "vgend") { try { if (VH.pc) VH.pc.close(); } catch (_) {} try { VH.pc = null; if (VH.el) VH.el.srcObject = null; VH.on = false; vUi(); } catch (_) {} }
+  }
+  window.__vq = function () { return { on: VH.on, state: VH.state, mic: !!VH.mic, pc: VH.pc ? VH.pc.connectionState : "none" }; };
+
   function onMessage(m) {
     if (S.mode !== "online") return;
+    if (m && typeof m.t === "string" && m.t.indexOf("vg") === 0) { vSignal(m); return; }
     if (S.role === "host") return hostOnMessage(m);
     guestOnMessage(m);
   }
@@ -1199,6 +1280,7 @@
     $("#cats-none").onclick = function () { draft.cats = [D.cats[0].k]; renderSetup(); };
     $("#add-local").onclick = function () { if (draft.names.length < 6) { draft.names.push(""); renderLocalNames(); } };
     $("#setup-go").onclick = setupGo;
+    var vb = $("#voice-btn"); if (vb) vb.onclick = function () { if (VH.on) vClose(); else vOpen(); };
     $("#lobby-start").onclick = hostStartGame;
     $("#lobby-exit").onclick = function () { leaveGame(); };
     $("#lobby-retry").onclick = function () {
